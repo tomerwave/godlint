@@ -57,6 +57,9 @@ mkdir -p "$temporary/bin"
 # the step's own count is exercised rather than assumed.
 cat > "$temporary/bin/godlint" <<'EOF'
 #!/usr/bin/env bash
+if [ -n "${ARGUMENTS_LOG:-}" ]; then
+  echo "$*" > "$ARGUMENTS_LOG"
+fi
 index=0
 while [ "$index" -lt "${ANNOTATIONS:-0}" ]; do
   echo "::error file=a.js,line=1,title=logging/no-production-log::logs from production code"
@@ -80,6 +83,8 @@ run_step() {
     RUNNER_TEMP="$runner" \
     GITHUB_OUTPUT="$temporary/output.txt" \
     PATHS="" \
+    BASE="${BASE:-}" \
+    ARGUMENTS_LOG="$temporary/arguments.txt" \
     GODLINT_STATUS="$status" \
     ANNOTATIONS="$annotations" \
     /usr/bin/env bash --noprofile --norc -e -o pipefail "$body"
@@ -103,6 +108,16 @@ run_step 0 0 "$temporary/runner" > /dev/null
 [ "$(output)" = "findings=0 status=0 " ] ||
   { echo "clean: expected 'findings=0 status=0', got '$(output)'" >&2; exit 1; }
 
+# No base: the flag is left out, so a Godlint from before --base still runs.
+run_step 0 0 "$temporary/runner" > /dev/null
+[ "$(cat "$temporary/arguments.txt")" = "check --format github" ] ||
+  { echo "no base: expected no --base, got '$(cat "$temporary/arguments.txt")'" >&2; exit 1; }
+
+# A base resolved by the step before reaches the command line.
+BASE=0123abc run_step 0 0 "$temporary/runner" > /dev/null
+[ "$(cat "$temporary/arguments.txt")" = "check --format github --base 0123abc" ] ||
+  { echo "base: expected --base 0123abc, got '$(cat "$temporary/arguments.txt")'" >&2; exit 1; }
+
 # A status that is neither: the step reports it rather than flattening it to failure, which is what
 # the released-agreement gate reads to tell an unreadable configuration from drift.
 run_step 2 0 "$temporary/runner" > /dev/null
@@ -125,4 +140,4 @@ if [ -s "$temporary/output.txt" ]; then
 fi
 chmod u+w "$temporary/readonly"
 
-echo "the action's check step reports findings, a clean tree and a status that is neither, and fails when it cannot write the annotations"
+echo "the action's check step reports findings, a clean tree and a status that is neither, passes a base only when there is one, and fails when it cannot write the annotations"
