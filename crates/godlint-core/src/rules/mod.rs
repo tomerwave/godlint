@@ -10,6 +10,7 @@ use crate::{
     suppression::{self, Suppression},
 };
 
+pub mod accepted_adr_immutable;
 pub mod accountable_suppression;
 pub mod assertion_required;
 pub mod bot_conditions;
@@ -410,6 +411,7 @@ const WORKFLOW_EVALUATORS: &[WorkflowEvaluator] = &[
 
 const REPOSITORY_EVALUATORS: &[RepositoryEvaluator] = &[
     branch_naming::evaluate,
+    accepted_adr_immutable::evaluate,
     lockfile_version_drift::evaluate,
     exact_versions::evaluate,
     no_committed_secret_file::evaluate,

@@ -4,10 +4,12 @@ use serde::{Deserialize, de::IgnoredAny};
 
 use crate::{glob, suites};
 
+mod adr;
 mod error;
 mod rules;
 mod validate;
 
+pub use adr::*;
 pub use error::ConfigError;
 pub use rules::*;
 
@@ -134,6 +136,8 @@ pub struct Rules {
     pub filename_case: Option<FilenameCaseRule>,
     #[serde(rename = "git/branch-naming")]
     pub branch_naming: Option<BranchNamingRule>,
+    #[serde(rename = "git/accepted-adr-immutable")]
+    pub accepted_adr_immutable: Option<AcceptedAdrImmutableRule>,
     #[serde(rename = "dependencies/lockfile-version-drift")]
     pub lockfile_version_drift: Option<LockfileVersionDriftRule>,
     #[serde(rename = "dependencies/exact-versions")]
@@ -246,6 +250,15 @@ impl Config {
 
                 excludes
             })
+    }
+
+    pub fn base_directories(&self) -> Vec<String> {
+        self.rules
+            .accepted_adr_immutable
+            .iter()
+            .filter(|rule| rule.severity != Severity::Off)
+            .map(|rule| rule.directory.trim_end_matches('/').to_owned())
+            .collect()
     }
 
     fn expand_suites(&mut self) -> Result<(), ConfigError> {
