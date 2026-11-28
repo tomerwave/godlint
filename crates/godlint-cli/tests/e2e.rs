@@ -132,6 +132,7 @@ fixture_tests! {
     branch_naming_clean => "branch-naming-clean",
     accepted_adr_immutable => "accepted-adr-immutable",
     accepted_adr_immutable_clean => "accepted-adr-immutable-clean",
+    accepted_adr_immutable_configured => "accepted-adr-immutable-configured",
     forbidden_dependency => "forbidden-dependency",
     forbidden_dependency_clean => "forbidden-dependency-clean",
     dependency_boundary_clean => "dependency-boundary-clean",

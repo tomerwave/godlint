@@ -1,0 +1,3 @@
+exit-code: 1
+stdout: |
+  decisions/0001-queue.md:3:1: error[git/accepted-adr-immutable] This ADR was accepted on the base, so its status may only change to one starting with "Replaced by".
