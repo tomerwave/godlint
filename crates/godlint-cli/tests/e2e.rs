@@ -13,6 +13,11 @@ use godlint_core::{
 };
 use serde::Deserialize;
 
+#[path = "support/temporary.rs"]
+mod temporary;
+
+use temporary::TemporaryDirectory;
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ExpectedResult {
@@ -125,6 +130,8 @@ fixture_tests! {
     filename_case_clean => "filename-case-clean",
     branch_naming => "branch-naming",
     branch_naming_clean => "branch-naming-clean",
+    accepted_adr_immutable => "accepted-adr-immutable",
+    accepted_adr_immutable_clean => "accepted-adr-immutable-clean",
     forbidden_dependency => "forbidden-dependency",
     forbidden_dependency_clean => "forbidden-dependency-clean",
     dependency_boundary_clean => "dependency-boundary-clean",
@@ -271,8 +278,89 @@ fn expected_result(fixture: &Path) -> ExpectedResult {
 }
 
 fn run(fixture: &Path) -> Output {
+    let base = fixture.join("base");
+
+    if base.is_dir() {
+        let repository = TemporaryDirectory::new("fixture-base");
+        committed(&base, repository.path());
+        copy_tree(fixture, repository.path(), &["base", "expected.yaml"]);
+        return run_in(
+            fixture,
+            repository.path(),
+            &["check", "--base", "HEAD", "."],
+        );
+    }
+
+    run_in(fixture, fixture, &["check", "."])
+}
+
+fn committed(base: &Path, repository: &Path) {
+    copy_tree(base, repository, &[]);
+    git(repository, &["init", "--quiet"]);
+    git(repository, &["add", "--all"]);
+    git(
+        repository,
+        &[
+            "-c",
+            "user.name=Godlint",
+            "-c",
+            "user.email=godlint@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--quiet",
+            "--message",
+            "base",
+        ],
+    );
+
+    for entry in fs::read_dir(repository).unwrap_or_else(|error| panic!("reads base: {error}")) {
+        let path = entry
+            .unwrap_or_else(|error| panic!("reads entry: {error}"))
+            .path();
+        if path.file_name().is_some_and(|name| name == ".git") {
+            continue;
+        }
+        if path.is_dir() {
+            fs::remove_dir_all(&path)
+        } else {
+            fs::remove_file(&path)
+        }
+        .unwrap_or_else(|error| panic!("clears {}: {error}", path.display()));
+    }
+}
+
+fn git(repository: &Path, arguments: &[&str]) {
+    let status = Command::new("git")
+        .args(["-c", "core.autocrlf=false"])
+        .args(arguments)
+        .current_dir(repository)
+        .status()
+        .unwrap_or_else(|error| panic!("runs git: {error}"));
+
+    assert!(status.success(), "git {arguments:?} failed");
+}
+
+fn copy_tree(source: &Path, destination: &Path, skipped: &[&str]) {
+    for entry in fs::read_dir(source).unwrap_or_else(|error| panic!("reads fixture: {error}")) {
+        let entry = entry.unwrap_or_else(|error| panic!("reads entry: {error}"));
+        let name = entry.file_name();
+        if skipped.iter().any(|skip| name == *skip) {
+            continue;
+        }
+        let target = destination.join(&name);
+        if entry.path().is_dir() {
+            fs::create_dir_all(&target).unwrap_or_else(|error| panic!("creates dir: {error}"));
+            copy_tree(&entry.path(), &target, &[]);
+        } else {
+            fs::copy(entry.path(), &target).unwrap_or_else(|error| panic!("copies: {error}"));
+        }
+    }
+}
+
+fn run_in(fixture: &Path, directory: &Path, arguments: &[&str]) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_godlint"));
-    command.current_dir(fixture).args(["check", "."]);
+    command.current_dir(directory).args(arguments);
     command.env_remove("GITHUB_HEAD_REF");
 
     if let Ok(branch) = fs::read_to_string(fixture.join("branch.txt")) {
