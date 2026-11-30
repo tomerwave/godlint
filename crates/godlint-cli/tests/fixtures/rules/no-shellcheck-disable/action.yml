@@ -1,0 +1,8 @@
+name: Example
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        # shellcheck disable=SC2086
+        deploy $TARGETS

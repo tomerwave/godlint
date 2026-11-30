@@ -1,0 +1,12 @@
+version: 1
+
+exclude:
+  - expected.yaml
+
+rules:
+  ci/line-length:
+    severity: error
+  repository/line-length:
+    severity: error
+    allow-in:
+      - scripts/excluded.sh

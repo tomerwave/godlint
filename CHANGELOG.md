@@ -18,11 +18,28 @@ speaks about.
   literals, such as `status(true, false)`; pass an enum or named options instead. Keyword arguments,
   object properties and calls inside Rust macros are not counted. It runs at `error` in
   `recommended@1`.
+- `repository/line-length` and `ci/line-length` report a line over 100 characters in a `.sh`,
+  `.bash`, `.yml` or `.yaml` file; the `ci/` rule reads workflows and the `repository/` rule every
+  other such file. Generated files and `pnpm-lock.yaml` are skipped. Both run at `error` in
+  `recommended@1`.
+- `repository/no-shellcheck-disable` and `ci/no-shellcheck-disable` report a
+  `# shellcheck disable=` comment in the same files; fix the script instead. Both run at `error` in
+  `recommended@1`.
+
+### Changed
+
+- The action splits its `paths` input into an array instead of disabling ShellCheck's SC2086, and
+  checks the working directory explicitly when `paths` is empty. Workflow and action lines over 100
+  characters are wrapped.
 
 ### Internal
 
 - Configuration aliases for severity-only rules move to `config/severity_only.rs`, keeping
   `config/rules.rs` under the file-size limit. Not observable.
+- Repository facts collect shell scripts and non-workflow YAML through the walk secret files already
+  used, now shared. `SuppressionRule` moves to `rules/suppression_rule.rs` and the readability rules'
+  suite entries to `suites/readability.rs`, keeping both parents under the file-size limit. Not
+  observable.
 - Call argument facts record whether an argument is a boolean literal, read in `analyzers/arguments.rs`,
   which keeps `analyzers/mod.rs` under the file-size limit. Not observable on its own.
 

@@ -20,8 +20,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo tomerwave/godharness --pattern 'godharness-x86_64-unknown-linux-gnu.tar.gz' --dir /tmp/godharness-install --clobber
-          tar -xzf /tmp/godharness-install/godharness-x86_64-unknown-linux-gnu.tar.gz -C /tmp/godharness-install
+          archive=godharness-x86_64-unknown-linux-gnu.tar.gz
+          gh release download --repo tomerwave/godharness --pattern "$archive" \
+            --dir /tmp/godharness-install --clobber
+          tar -xzf "/tmp/godharness-install/$archive" -C /tmp/godharness-install
           sudo install -m 755 /tmp/godharness-install/godharness /usr/local/bin/godharness
           godharness --version
 

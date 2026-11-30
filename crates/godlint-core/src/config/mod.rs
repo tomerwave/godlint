@@ -116,6 +116,10 @@ pub struct Rules {
     pub redundant_catch_rethrow: Option<NoProductionLogRule>,
     #[serde(rename = "repository/no-committed-secret-file")]
     pub no_committed_secret_file: Option<NoProductionLogRule>,
+    #[serde(rename = "repository/line-length")]
+    pub line_length: Option<LineLengthRule>,
+    #[serde(rename = "repository/no-shellcheck-disable")]
+    pub no_shellcheck_disable: Option<NoShellcheckDisableRule>,
     #[serde(rename = "style/no-commented-code")]
     pub no_commented_code: Option<NoProductionLogRule>,
     #[serde(rename = "maintainability/no-duplicate-string")]
@@ -172,6 +176,10 @@ pub struct Rules {
     pub untrusted_github_env: Option<UntrustedGithubEnvRule>,
     #[serde(rename = "ci/no-silenced-failure")]
     pub no_silenced_failure: Option<NoSilencedFailureRule>,
+    #[serde(rename = "ci/line-length")]
+    pub workflow_line_length: Option<LineLengthRule>,
+    #[serde(rename = "ci/no-shellcheck-disable")]
+    pub workflow_no_shellcheck_disable: Option<NoShellcheckDisableRule>,
     #[serde(rename = "ci/condition-complexity")]
     pub workflow_condition_complexity: Option<WorkflowConditionComplexityRule>,
     #[serde(flatten)]

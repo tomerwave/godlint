@@ -64,7 +64,8 @@ runs:
               https://github.com/tomerwave/godlint/releases/latest
           )"
           version="${resolved##*/tag/v}"
-          echo "::notice::Godlint $version resolved from latest. Pin the version for a check that cannot change under you."
+          notice="Pin the version for a check that cannot change under you."
+          echo "::notice::Godlint $version resolved from latest. $notice"
         fi
 
         if [ -z "$version" ]; then
@@ -140,8 +141,8 @@ runs:
         # line cannot undo — only turning the flag off does — so without this the step ended at the
         # pipeline below and never reached a single line after it.
         set +e
-        # shellcheck disable=SC2086
-        godlint check --format github $PATHS 2>&1 | tee "$output"
+        read -ra paths <<< "${PATHS:-.}"
+        godlint check --format github "${paths[@]}" 2>&1 | tee "$output"
         # Copied whole and at once: PIPESTATUS describes the last pipeline, and an assignment is
         # itself a command, so reading it twice reads the second time from the assignment.
         statuses=("${PIPESTATUS[@]}")

@@ -2,6 +2,10 @@ use crate::config::NoProductionLogRule;
 
 pub type BooleanArgumentsRule = NoProductionLogRule;
 
+pub type LineLengthRule = NoProductionLogRule;
+
+pub type NoShellcheckDisableRule = NoProductionLogRule;
+
 pub type NetworkTimeoutRequiredRule = NoProductionLogRule;
 
 pub type PulumiProtectStatefulRule = NoProductionLogRule;

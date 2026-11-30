@@ -27,6 +27,8 @@ enforced there.
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `ci/bot-conditions` | — | — | — | — | ✓ | — |
 | `ci/condition-complexity` | — | — | — | — | ✓ | — |
+| `ci/line-length` | — | — | — | — | ✓ | — |
+| `ci/no-shellcheck-disable` | — | — | — | — | ✓ | — |
 | `ci/explicit-workflow-permissions` | — | — | — | — | ✓ | — |
 | `ci/hardcoded-container-credentials` | — | — | — | — | ✓ | — |
 | `ci/no-comments` | — | — | — | — | ✓ | — |
@@ -47,6 +49,8 @@ enforced there.
 | `dependencies/lockfile-version-drift` | — | — | — | — | — | ✓ |
 | `dependencies/exact-versions` | — | — | — | — | — | ✓ |
 | `repository/no-committed-secret-file` | — | — | — | — | — | ✓ |
+| `repository/line-length` | — | — | — | — | — | ✓ |
+| `repository/no-shellcheck-disable` | — | — | — | — | — | ✓ |
 | `style/no-commented-code` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/no-duplicate-string` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `reliability/no-control-flow-in-finally` | ✓ | ✓ | — | — | — | — |
@@ -231,6 +235,8 @@ have to decide what interpolation looks like inside an f-string.
 | --- | --- |
 | `ci/bot-conditions` | A step or job condition that compares an attacker-influenced actor field with a configured bot identity |  |
 | `ci/condition-complexity` | A step or job `if:` that calls `fromJSON` or combines more than two `&&`/`\|\|` operators |  |
+| `ci/line-length` | A workflow line longer than 100 characters |  |
+| `ci/no-shellcheck-disable` | A `# shellcheck disable=` comment in a workflow |  |
 | `ci/pin-third-party-actions` | A workflow step using a third-party action at a ref that can move |  |
 | `ci/stale-action-refs` | A commit-pinned action without an inline version label, or contradictory labels and pins within the repository |  |
 | `ci/explicit-workflow-permissions` | A job that runs with whatever the repository grants by default |  |
@@ -782,6 +788,41 @@ members' dependencies on each other, not everyone else's.
 TypeScript, and `snake_case` for Rust and Python. A framework route filename beginning with `[name]`,
 `[...name]` or `[[...name]]` is exempt, because Astro and Next.js require those dynamic-route segments
 as written; malformed bracketed names remain subject to the configured convention.
+
+## Shell scripts and YAML
+
+| Rule | What it reports |
+| --- | --- |
+| `repository/line-length` | A line longer than 100 characters in a `.sh`, `.bash`, `.yml` or `.yaml` file |  |
+| `repository/no-shellcheck-disable` | A `# shellcheck disable=` comment in one of those files |  |
+
+Godlint parses no shell, and reads YAML only as a workflow, so these rules read lines. Each comes as
+a pair because a rule reads exactly one subject: `ci/line-length` and `ci/no-shellcheck-disable`
+read workflows under `.github/workflows`, and the `repository/` twins read every other `.sh`,
+`.bash`, `.yml` and `.yaml` file, such as a composite `action.yml` or `scripts/deploy.sh`. A file
+whose header declares it generated, one marked `linguist-generated`, and `pnpm-lock.yaml` are
+skipped.
+
+`line-length` counts characters, not bytes, and allows 100 — the width code in most repositories is
+already formatted to. A long line hides its end from a reviewer reading a diff side by side. Break a
+command over lines, or name a part of it:
+
+```bash
+archive=tool-x86_64-unknown-linux-gnu.tar.gz
+gh release download --repo example/tool --pattern "$archive" \
+  --dir /tmp/install --clobber
+```
+
+`no-shellcheck-disable` is the shell counterpart of not suppressing a lint: the warning ShellCheck
+gives is almost always a real word-splitting or quoting bug, and the fix is short. A directive
+counts when a comment line starts with `shellcheck` and sets `disable=`; `source=` and `shell=` are
+not exceptions and are allowed. Instead of disabling SC2086 to split a list on purpose, read it into
+an array:
+
+```bash
+read -ra paths <<< "$PATHS"
+godlint check "${paths[@]}"
+```
 
 ## Git
 

@@ -104,7 +104,8 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           Copy-Item "target/$env:TARGET/release/godlint.exe" godlint.exe
-          Compress-Archive -Path godlint.exe, LICENSE, README.md -DestinationPath "godlint-$env:TARGET.zip"
+          Compress-Archive -Path godlint.exe, LICENSE, README.md `
+            -DestinationPath "godlint-$env:TARGET.zip"
           $hash = (Get-FileHash "godlint-$env:TARGET.zip" -Algorithm SHA256).Hash.ToLower()
           # WriteAllText rather than Out-File: Out-File ends the line with CRLF, and a checksum
           # file with a carriage return makes every Unix checker read the filename as ending in
@@ -262,15 +263,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
+          REFS: repos/${{ github.repository }}/git/refs
         run: |
           set -euo pipefail
 
           major=v1
 
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$major" >/dev/null 2>&1; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$major" -f sha="$SHA" -F force=true >/dev/null
+            gh api -X PATCH "$REFS/tags/$major" -f sha="$SHA" -F force=true >/dev/null
           else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$major" -f sha="$SHA" >/dev/null
+            gh api -X POST "$REFS" -f "ref=refs/tags/$major" -f sha="$SHA" >/dev/null
           fi
 
           echo "$major now points at $SHA"
@@ -298,7 +300,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           python3 packaging/tests/test_build_homebrew_formula.py
-          python3 packaging/build_homebrew_formula.py "${TAG#v}" --assets artifacts --out Formula/godlint.rb
+          python3 packaging/build_homebrew_formula.py "${TAG#v}" \
+            --assets artifacts --out Formula/godlint.rb
 
       - uses: actions/checkout@v4
         with:
@@ -317,7 +320,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          git -C tap diff --quiet -- Formula/godlint.rb && { echo "Homebrew formula already names ${TAG#v}"; exit 0; }
+          unchanged="Homebrew formula already names ${TAG#v}"
+          git -C tap diff --quiet -- Formula/godlint.rb && { echo "$unchanged"; exit 0; }
           git -C tap config user.name "github-actions[bot]"
           git -C tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C tap add Formula/godlint.rb

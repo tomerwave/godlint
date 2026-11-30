@@ -13,7 +13,7 @@ use crate::{
         filename_case::FilenameCase, forbidden_dependency::ForbiddenDependency,
         frozen_lockfile_install::FrozenLockfileInstall, function_nesting::FunctionNesting,
         function_size::FunctionSize, function_statements::FunctionStatements,
-        hardcoded_container_credentials::HardcodedContainerCredentials,
+        hardcoded_container_credentials::HardcodedContainerCredentials, line_length::LineLength,
         lockfile_version_drift::LockfileVersionDrift, module_independence::ModuleIndependence,
         network_timeout_required::NetworkTimeoutRequired, no_commented_code::NoCommentedCode,
         no_comments::NoComments, no_committed_secret_file::NoCommittedSecretFile,
@@ -23,11 +23,12 @@ use crate::{
         no_insecure_random::NoInsecureRandom, no_internal_import::NoInternalImport,
         no_monolithic_job::NoMonolithicJob, no_network_in_unit_test::NoNetworkInUnitTest,
         no_production_log::NoProductionLog, no_randomness_without_seed::NoRandomnessWithoutSeed,
-        no_shell_command::NoShellCommand, no_silenced_failure::NoSilencedFailure,
-        no_skipped_test::NoSkippedTest, no_sleep_in_test::NoSleepInTest,
-        no_test_helper_in_production::NoTestHelperInProduction, no_weak_hash::NoWeakHash,
-        no_workflow_comments::NoWorkflowComments, overprovisioned_secrets::OverprovisionedSecrets,
-        parameter_count::ParameterCount, pin_third_party_actions::PinThirdPartyActions,
+        no_shell_command::NoShellCommand, no_shellcheck_disable::NoShellcheckDisable,
+        no_silenced_failure::NoSilencedFailure, no_skipped_test::NoSkippedTest,
+        no_sleep_in_test::NoSleepInTest, no_test_helper_in_production::NoTestHelperInProduction,
+        no_weak_hash::NoWeakHash, no_workflow_comments::NoWorkflowComments,
+        overprovisioned_secrets::OverprovisionedSecrets, parameter_count::ParameterCount,
+        pin_third_party_actions::PinThirdPartyActions,
         pulumi_protect_stateful::PulumiProtectStateful,
         pulumi_unchecked_config::PulumiUncheckedConfig,
         redundant_catch_rethrow::RedundantCatchRethrow, restricted_call::RestrictedCall,
@@ -37,6 +38,8 @@ use crate::{
         unredacted_secrets::UnredactedSecrets, untrusted_github_env::UntrustedGithubEnv,
         unused_suppression::UnusedSuppression,
         workflow_condition_complexity::WorkflowConditionComplexity,
+        workflow_line_length::WorkflowLineLength,
+        workflow_no_shellcheck_disable::WorkflowNoShellcheckDisable,
     },
 };
 
@@ -134,6 +137,10 @@ registrations! {
     NoWorkflowComments => no_workflow_comments, true;
     HardcodedContainerCredentials => hardcoded_container_credentials, true;
     WorkflowConditionComplexity => workflow_condition_complexity, true;
+    WorkflowLineLength => workflow_line_length, true;
+    WorkflowNoShellcheckDisable => workflow_no_shellcheck_disable, true;
+    LineLength => line_length, true;
+    NoShellcheckDisable => no_shellcheck_disable, true;
 }
 
 pub fn rule_ids() -> impl Iterator<Item = &'static str> {

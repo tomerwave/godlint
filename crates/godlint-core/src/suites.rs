@@ -19,6 +19,8 @@ use crate::config::{
     default_test_paths, default_trusted_owners,
 };
 
+mod readability;
+
 pub const RECOMMENDED: &str = "recommended@1";
 
 type Expand = fn(&mut Rules);
@@ -54,6 +56,7 @@ fn recommended(rules: &mut Rules) {
     git_policy(rules);
     dependencies(rules);
     continuous_integration(rules);
+    readability::enable(rules);
 }
 
 fn dependencies(rules: &mut Rules) {
@@ -81,9 +84,6 @@ fn git_policy(rules: &mut Rules) {
 
 fn continuous_integration(rules: &mut Rules) {
     workflow_shape(rules);
-    rules
-        .workflow_condition_complexity
-        .get_or_insert_with(strict);
     rules
         .frozen_lockfile_install
         .get_or_insert(NoWorkflowCommentsRule {
@@ -216,7 +216,6 @@ fn workflow_hygiene(rules: &mut Rules) {
 fn maintainability(rules: &mut Rules) {
     size(rules);
     complexity(rules);
-    rules.boolean_arguments.get_or_insert_with(strict);
 }
 
 fn size(rules: &mut Rules) {

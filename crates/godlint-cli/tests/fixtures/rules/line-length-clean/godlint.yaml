@@ -1,0 +1,7 @@
+version: 1
+
+rules:
+  ci/line-length:
+    severity: error
+  repository/line-length:
+    severity: error

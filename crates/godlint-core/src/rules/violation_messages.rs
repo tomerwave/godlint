@@ -34,6 +34,11 @@ pub(super) const BOOLEAN_ARGUMENTS: &str = concat!(
     "bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum ",
     "or named options instead, such as status(Verbosity::Quiet, Colour::Off)."
 );
+pub(super) const SHELLCHECK_DISABLED: &str = concat!(
+    "This comment turns a ShellCheck warning off; fix the script instead, such as quoting a ",
+    "variable or reading words into an array with read -ra."
+);
+pub(super) const LONG_LINE: &str = "(max 100); break it up, or name a part of it in a variable.";
 pub(super) const COMMENTED_CODE: &str =
     "This comment appears to be disabled source code; delete it or restore it as executable code.";
 pub(super) const DUPLICATE_STRING: &str =

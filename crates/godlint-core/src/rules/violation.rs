@@ -143,6 +143,10 @@ pub enum Violation {
     NoControlFlowInFinally,
     RedundantCatchRethrow,
     CommittedSecretFile,
+    ShellcheckDisabled,
+    LongLine {
+        length: usize,
+    },
     BooleanArguments {
         callee: String,
         count: usize,
@@ -350,6 +354,8 @@ impl fmt::Display for Violation {
             Self::NoControlFlowInFinally => formatter.write_str(NO_CONTROL_FLOW_IN_FINALLY),
             Self::RedundantCatchRethrow => formatter.write_str(REDUNDANT_CATCH_RETHROW),
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
+            Self::ShellcheckDisabled => formatter.write_str(SHELLCHECK_DISABLED),
+            Self::LongLine { length } => write!(formatter, "Line has {length} characters {LONG_LINE}"),
             Self::BooleanArguments { callee, count } => write!(formatter, "{callee} gets {count} {BOOLEAN_ARGUMENTS}"),
             Self::ComplexWorkflowCondition { expression } => write!(formatter, "\"{expression}\" {COMPLEX_WORKFLOW_CONDITION}"),
             Self::CommentedCode => formatter.write_str(COMMENTED_CODE),

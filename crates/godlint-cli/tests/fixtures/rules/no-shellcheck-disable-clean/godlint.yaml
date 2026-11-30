@@ -1,0 +1,7 @@
+version: 1
+
+rules:
+  ci/no-shellcheck-disable:
+    severity: error
+  repository/no-shellcheck-disable:
+    severity: error

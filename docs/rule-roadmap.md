@@ -7,7 +7,8 @@ repository intent as code output scales.
 Shipped rules include `reliability/no-control-flow-in-finally`, `reliability/redundant-catch-rethrow`,
 `repository/no-committed-secret-file`, `style/no-commented-code`, and
 `maintainability/no-duplicate-string`, `infra/pulumi-protect-stateful`, `infra/pulumi-unchecked-config`,
-and `dependencies/exact-versions`.
+`dependencies/exact-versions`, and the line-based `repository/line-length` and
+`repository/no-shellcheck-disable`, which read shell scripts and non-workflow YAML.
 
 It should enforce decisions that need one organization-level policy across Rust,
 JavaScript/TypeScript, and Python. It should not reimplement formatters, compilers, or
@@ -538,6 +539,8 @@ to a run step, which is what `ci/no-pull-request-target-checkout` would need.
 | `ci/template-injection` | Shipped | Step and expression facts | High | `allow-in` path globs |
 | `ci/bot-conditions` | Shipped | Step, job and expression facts | High | `bots`, defaulting to three common identities |
 | `ci/condition-complexity` | Shipped | Step and job condition facts | High | Severity only; more than two `&&`/`\|\|` or any `fromJSON` |
+| `ci/line-length` | Shipped | Workflow text | High | Severity only; 100 characters |
+| `ci/no-shellcheck-disable` | Shipped | Workflow text | High | Severity only |
 | `ci/secrets-inherit` | Shipped | Job fact | High | `allow-in` path globs |
 | `ci/overprovisioned-secrets` | Shipped | Step, setting and expression facts | High | Severity only |
 | `ci/unredacted-secrets` | Shipped | Step and expression facts | High | Severity only |
