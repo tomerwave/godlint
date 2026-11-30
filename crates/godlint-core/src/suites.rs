@@ -1,23 +1,25 @@
 use std::num::NonZeroU32;
 
 use crate::config::{
-    AssertionRequiredRule, BotConditionsRule, BranchNamingRule, CognitiveComplexityRule,
-    ConditionComplexityRule, DecisionComplexityRule, DependencyBoundaryRule,
-    DirectEnvironmentReadRule, EmptyErrorHandlerRule, EmptyFunctionRule, ExplicitTimerDelayRule,
-    ExplicitWorkflowPermissionsRule, FilenameCaseRule, ForbiddenDependencyRule,
-    FunctionNestingRule, FunctionStatementsRule, HardcodedContainerCredentialsRule, LineLimitRule,
-    ModuleIndependenceRule, NoDynamicExecutionRule, NoEmptyTestRule, NoFocusedTestRule,
-    NoInsecureRandomRule, NoInternalImportRule, NoMonolithicJobRule, NoNetworkInUnitTestRule,
-    NoProductionLogRule, NoRandomnessWithoutSeedRule, NoShellCommandRule, NoSilencedFailureRule,
-    NoSkippedTestRule, NoSleepInTestRule, NoTestHelperInProductionRule, NoWeakHashRule,
-    NoWorkflowCommentsRule, OverprovisionedSecretsRule, ParameterCountRule,
-    PinThirdPartyActionsRule, RestrictedCallRule, RestrictedImportRule, ReturnCountRule, Rules,
-    SecretsInheritRule, Severity, StaleActionRefsRule, TemplateInjectionRule,
-    UnredactedSecretsRule, UntrustedGithubEnvRule, default_bots, default_branch_types,
-    default_configuration_paths, default_test_helpers, default_test_paths, default_trusted_owners,
+    AcceptedAdrImmutableRule, AssertionRequiredRule, BotConditionsRule, BranchNamingRule,
+    CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
+    DependencyBoundaryRule, DirectEnvironmentReadRule, EmptyErrorHandlerRule, EmptyFunctionRule,
+    ExplicitTimerDelayRule, ExplicitWorkflowPermissionsRule, FilenameCaseRule,
+    ForbiddenDependencyRule, FunctionNestingRule, FunctionStatementsRule,
+    HardcodedContainerCredentialsRule, LineLimitRule, ModuleIndependenceRule,
+    NoDynamicExecutionRule, NoEmptyTestRule, NoFocusedTestRule, NoInsecureRandomRule,
+    NoInternalImportRule, NoMonolithicJobRule, NoNetworkInUnitTestRule, NoProductionLogRule,
+    NoRandomnessWithoutSeedRule, NoShellCommandRule, NoSilencedFailureRule, NoSkippedTestRule,
+    NoSleepInTestRule, NoTestHelperInProductionRule, NoWeakHashRule, NoWorkflowCommentsRule,
+    OverprovisionedSecretsRule, ParameterCountRule, PinThirdPartyActionsRule, RestrictedCallRule,
+    RestrictedImportRule, ReturnCountRule, Rules, SecretsInheritRule, Severity,
+    StaleActionRefsRule, TemplateInjectionRule, UnredactedSecretsRule, UntrustedGithubEnvRule,
+    default_bots, default_branch_types, default_configuration_paths, default_test_helpers,
+    default_test_paths, default_trusted_owners,
 };
 
 mod policy;
+mod vocabulary;
 
 use policy::policy;
 
@@ -56,6 +58,7 @@ fn recommended(rules: &mut Rules) {
     git_policy(rules);
     dependencies(rules);
     continuous_integration(rules);
+    vocabulary::project_vocabulary(rules);
 }
 
 fn dependencies(rules: &mut Rules) {
@@ -79,6 +82,9 @@ fn git_policy(rules: &mut Rules) {
         types: default_branch_types(),
         allow: Vec::new(),
     });
+    rules
+        .accepted_adr_immutable
+        .get_or_insert_with(|| AcceptedAdrImmutableRule::at(Severity::Error));
 }
 
 fn continuous_integration(rules: &mut Rules) {

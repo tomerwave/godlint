@@ -7,6 +7,9 @@ mod bot_conditions;
 #[path = "rules/branch_naming.rs"]
 mod branch_naming;
 
+#[path = "rules/accepted_adr_immutable.rs"]
+mod accepted_adr_immutable;
+
 #[path = "rules/accountable_suppression.rs"]
 mod accountable_suppression;
 
@@ -51,6 +54,9 @@ mod no_commented_code;
 
 #[path = "rules/no_duplicate_string.rs"]
 mod no_duplicate_string;
+
+#[path = "rules/no_environment_literal.rs"]
+mod no_environment_literal;
 
 #[path = "rules/filename_case.rs"]
 mod filename_case;

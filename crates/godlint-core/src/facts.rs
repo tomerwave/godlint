@@ -2,10 +2,12 @@ use std::{error::Error, fmt};
 
 use crate::source::{SourceFile, SourceRange, range_contains};
 
+pub mod base;
 pub mod lint_attribute;
 pub mod manifest;
 pub mod workflow;
 
+pub use base::BaseFileFact;
 pub use lint_attribute::LintAttributeFact;
 pub use manifest::DependencySpecFact;
 pub use workflow::{

@@ -461,3 +461,88 @@ fn refuses_to_scope_the_rule_that_reports_dead_suppressions() {
         );
     }
 }
+
+#[test]
+fn rejects_a_blank_environment_name() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/no-environment-literal:\n    severity: error\n    names: [staging, ' ']\n",
+    );
+
+    assert!(matches!(
+        result,
+        Err(ConfigError::BlankAllowIn {
+            rule: "architecture/no-environment-literal"
+        })
+    ));
+}
+
+#[test]
+fn rejects_a_blank_environment_literal_allow_in_path() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/no-environment-literal:\n    severity: error\n    names: [staging]\n    allow-in: ['']\n",
+    );
+
+    assert!(matches!(
+        result,
+        Err(ConfigError::BlankAllowIn {
+            rule: "architecture/no-environment-literal"
+        })
+    ));
+}
+
+#[test]
+fn accepts_environment_names() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/no-environment-literal:\n    severity: error\n    names: [staging]\n    allow-in: [infra/**]\n",
+    );
+
+    assert!(result.is_ok());
+}
+
+#[test]
+fn accepts_accepted_adr_immutable_customization() {
+    let result = load(
+        "version: 1\nrules:\n  git/accepted-adr-immutable:\n    severity: error\n    directory: decisions\n    accepted: [Approved]\n    superseded: [Replaced by]\n",
+    );
+
+    assert!(result.is_ok());
+}
+
+#[test]
+fn rejects_an_unusable_accepted_adr_immutable_configuration() {
+    for fields in [
+        "    directory: ' '\n",
+        "    accepted: []\n",
+        "    superseded: []\n",
+        "    accepted: [' ']\n",
+        "    superseded: [Superseded by, '']\n",
+    ] {
+        let result = load(&format!(
+            "version: 1\nrules:\n  git/accepted-adr-immutable:\n    severity: error\n{fields}"
+        ));
+
+        assert!(
+            matches!(result, Err(ConfigError::InvalidAcceptedAdrImmutable)),
+            "{fields:?} must be rejected"
+        );
+    }
+}
+
+#[test]
+fn base_directories_name_the_enabled_change_scoped_rules() {
+    let enabled = "version: 1\nrules:\n  git/accepted-adr-immutable:\n    severity: warning\n    directory: decisions/\n";
+    let off = "version: 1\nrules:\n  git/accepted-adr-immutable:\n    severity: off\n";
+    let directories = |source: &str| {
+        load(source)
+            .unwrap_or_else(|error| panic!("loads: {error}"))
+            .base_directories()
+    };
+
+    assert_eq!(directories(enabled), ["decisions"]);
+    assert!(directories(off).is_empty());
+    assert!(directories("version: 1\n").is_empty());
+    assert_eq!(
+        directories("version: 1\nsuites: [recommended@1]\n"),
+        ["docs/adr"]
+    );
+}

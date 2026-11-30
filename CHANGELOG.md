@@ -18,6 +18,21 @@ speaks about.
   including inner ones and under `cfg_attr`. A directive counts only where it opens the comment, so
   prose mentioning one is silent. Godlint's own `godlint-ignore-*` directives are reported only with
   `include-godlint: true`. It runs at `error` in `recommended@1`.
+- `godlint check --base <ref>` gives change-scoped rules the revision a change is measured against.
+  Without it they report nothing; a `--base` that names no commit exits `2`.
+- `git/accepted-adr-immutable` reports a Markdown architecture decision record that was
+  `Status: Accepted` at the base and that the change edits, deletes, renames, or moves to any status
+  but `Superseded by …`. `directory` (default `docs/adr`), `accepted` and `superseded` are
+  configurable; it needs `--base` and runs at `error` in `recommended@1`.
+- The GitHub Action takes a `base` input. On a pull request it defaults to the pull request's base
+  commit, which it fetches when the checkout lacks it, and it passes `--base` only to a Godlint that
+  understands it.
+- `architecture/no-environment-literal` reports a string literal naming a deployment environment
+  listed in `names`: the whole literal, or a segment bounded by `.`, `-`, `_`, `/` or `:`, ignoring
+  ASCII case — `"api.staging.example.com"`, `"monada-production"`. Prose such as
+  `"not for production use"` and comments are silent, and `NODE_ENV === "production"` is reported.
+  `allow-in` exempts the configuration module that maps environments. It runs at `error` in
+  `recommended@1` with no names, so it is silent until configured.
 
 ### Internal
 
@@ -29,6 +44,8 @@ speaks about.
 - `AccountableSuppressionRule` and the new rule's configuration move to `config/suppression_rules.rs`,
   the policy suite to `suites/policy.rs`, and the comment fact builder to `analyzers/annotations.rs`,
   keeping each file under the file-size limit. Not observable.
+- `maintainability/no-duplicate-string`'s string-literal scanner moves to a shared module, unchanged.
+  Not observable.
 
 ## [0.13.0] - 2026-11-28
 
