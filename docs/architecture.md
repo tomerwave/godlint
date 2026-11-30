@@ -62,6 +62,12 @@ none rather than a partial list a rule would mistake for the whole object. Pytho
 none, because a dictionary, a struct literal and a composite literal are not the options object the
 JavaScript call convention passes.
 
+An argument that is a JavaScript or TypeScript array, or a Python list or tuple, also carries its
+elements, each read the same way as an argument, so a rule can read `["open", url]` without knowing
+the grammar. Every element is recorded, including a spread or an expression with no
+literal, so positions stay honest: `[...rest, "open"]` has no literal first element. Rust and Go
+record none, because no launcher in either takes its argument vector as one array argument.
+
 A call also records whether it passes type arguments, which TypeScript answers from the call's
 `type_arguments` field. Every other language answers no: JavaScript has no type arguments, Python
 has no call-site generics, and a Rust turbofish or a Go generic call has a callee `direct_path` does

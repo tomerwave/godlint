@@ -128,6 +128,9 @@ mod no_internal_import;
 #[path = "rules/no_monolithic_job.rs"]
 mod no_monolithic_job;
 
+#[path = "rules/no_opener_command.rs"]
+mod no_opener_command;
+
 #[path = "rules/no_shell_command.rs"]
 mod no_shell_command;
 

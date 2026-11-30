@@ -221,3 +221,64 @@ fn records_whether_a_call_passes_type_arguments() {
         "fn a() { config.require(\"key\"); }"
     ));
 }
+
+fn elements_of(path: &str, contents: &str) -> Option<Vec<Option<String>>> {
+    analyze(&source(path, contents))
+        .unwrap_or_else(|error| panic!("analyzes {path}: {error}"))
+        .calls()
+        .first()
+        .unwrap_or_else(|| panic!("no call in {path}"))
+        .positional(0)
+        .unwrap_or_else(|| panic!("no argument in {path}"))
+        .elements
+        .as_ref()
+        .map(|elements| {
+            elements
+                .iter()
+                .map(|element| element.literal.clone())
+                .collect()
+        })
+}
+
+fn words(values: &[Option<&str>]) -> Option<Vec<Option<String>>> {
+    Some(
+        values
+            .iter()
+            .map(|value| value.map(str::to_owned))
+            .collect(),
+    )
+}
+
+#[test]
+fn reads_the_elements_of_an_array_argument() {
+    assert_eq!(
+        elements_of("a.js", "spawn([\"open\", url, ...rest]);"),
+        words(&[Some("open"), None, None])
+    );
+    assert_eq!(
+        elements_of("a.ts", "spawn([/* first */ \"open\"]);"),
+        words(&[Some("open")])
+    );
+    assert_eq!(
+        elements_of("a.py", "run(['open', url])"),
+        words(&[Some("open"), None])
+    );
+    assert_eq!(
+        elements_of("a.py", "run(('xdg-open', url))"),
+        words(&[Some("xdg-open"), None])
+    );
+    assert_eq!(elements_of("a.js", "spawn([]);"), words(&[]));
+}
+
+#[test]
+fn records_no_elements_for_anything_but_a_sequence() {
+    assert_eq!(elements_of("a.js", "spawn(\"open\");"), None);
+    assert_eq!(elements_of("a.js", "spawn({ cmd: [] });"), None);
+    assert_eq!(elements_of("a.py", "run({'open'})"), None);
+    assert_eq!(elements_of("a.py", "run('open')"), None);
+    assert_eq!(elements_of("a.rs", "fn a() { run([\"open\"]); }"), None);
+    assert_eq!(
+        elements_of("a.go", "package a\nfunc a() { run([]string{\"open\"}) }"),
+        None
+    );
+}
