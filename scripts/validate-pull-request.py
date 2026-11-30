@@ -50,10 +50,12 @@ CRATES = Path("crates")
 UNMUTATED = {
     "crates/godlint-core/src/lib.rs": "declares modules and re-exports; no decision to mutate",
     "crates/godlint-core/src/suites.rs": "#245: decides what recommended@1 enables, and at what severity",
+    "crates/godlint-core/src/suites/policy.rs": "#245: the policy half of suites.rs, split for file size",
     "crates/godlint-core/src/source.rs": "#245: position math; larger, and more of its mutants will be equivalent",
     "crates/godlint-core/src/config/mod.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/rules.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/adr.rs": "#245: configuration parsing",
+    "crates/godlint-core/src/config/suppression_rules.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/validate.rs": "#245: configuration validation",
     "crates/godlint-core/src/config/error.rs": "#245: shapes the message a rejected configuration prints",
     "crates/godlint-core/src/config/vocabulary.rs": "#245: configuration parsing",

@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::{
     collections::BTreeSet,
     fs,
@@ -178,6 +176,9 @@ fixture_tests! {
     severity_below_threshold => "severity-below-threshold",
     suppression_applies => "suppression-applies",
     todo_requires_reference => "todo-requires-reference",
+    no_lint_suppression => "no-lint-suppression",
+    no_lint_suppression_clean => "no-lint-suppression-clean",
+    no_lint_suppression_include_godlint => "no-lint-suppression-include-godlint",
     template_injection => "template-injection",
     template_injection_clean => "template-injection-clean",
     unused_suppression => "unused-suppression",
@@ -287,8 +288,8 @@ fn run(fixture: &Path) -> Output {
 
     if base.is_dir() {
         let repository = TemporaryDirectory::new("fixture-base");
-        committed(&base, repository.path());
-        copy_tree(fixture, repository.path(), &["base", "expected.yaml"]);
+        committed(&base, &repository);
+        copy_tree(fixture, &repository, "", &["base", "expected.yaml"]);
         return run_in(
             fixture,
             repository.path(),
@@ -299,8 +300,9 @@ fn run(fixture: &Path) -> Output {
     run_in(fixture, fixture, &["check", "."])
 }
 
-fn committed(base: &Path, repository: &Path) {
-    copy_tree(base, repository, &[]);
+fn committed(base: &Path, temporary: &TemporaryDirectory) {
+    copy_tree(base, temporary, "", &[]);
+    let repository = temporary.path();
     git(repository, &["init", "--quiet"]);
     git(repository, &["add", "--all"]);
     git(
@@ -346,19 +348,20 @@ fn git(repository: &Path, arguments: &[&str]) {
     assert!(status.success(), "git {arguments:?} failed");
 }
 
-fn copy_tree(source: &Path, destination: &Path, skipped: &[&str]) {
+fn copy_tree(source: &Path, destination: &TemporaryDirectory, prefix: &str, skipped: &[&str]) {
     for entry in fs::read_dir(source).unwrap_or_else(|error| panic!("reads fixture: {error}")) {
         let entry = entry.unwrap_or_else(|error| panic!("reads entry: {error}"));
         let name = entry.file_name();
         if skipped.iter().any(|skip| name == *skip) {
             continue;
         }
-        let target = destination.join(&name);
+        let relative = format!("{prefix}{}", name.to_string_lossy());
         if entry.path().is_dir() {
-            fs::create_dir_all(&target).unwrap_or_else(|error| panic!("creates dir: {error}"));
-            copy_tree(&entry.path(), &target, &[]);
+            copy_tree(&entry.path(), destination, &format!("{relative}/"), &[]);
         } else {
-            fs::copy(entry.path(), &target).unwrap_or_else(|error| panic!("copies: {error}"));
+            let contents = fs::read_to_string(entry.path())
+                .unwrap_or_else(|error| panic!("reads {relative}: {error}"));
+            destination.write(&relative, &contents);
         }
     }
 }

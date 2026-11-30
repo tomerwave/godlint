@@ -1,12 +1,11 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::path::PathBuf;
 
 use godlint_core::{
     facts::{
         AccessFact, BlockDepth, CallArgument, CallFact, CallFactDetails, CallTarget,
         CognitiveScore, CommentFact, CommentKind, DecisionPoints, ErrorHandlerFact, FunctionFact,
-        FunctionFactDetails, FunctionFactError, ParameterCount, ReturnPaths, StatementCount,
+        FunctionFactDetails, FunctionFactError, LintAttributeFact, ParameterCount, ReturnPaths,
+        StatementCount,
     },
     source::{SourceFile, SourceRange},
 };
@@ -93,6 +92,15 @@ fn argument(name: Option<&str>, literal: &str) -> CallArgument {
         properties: None,
         elements: None,
     }
+}
+
+#[test]
+fn records_a_lint_attribute() {
+    let fact = LintAttributeFact::new(source(), range(3, 8));
+
+    assert_eq!(fact.source(), &source());
+    assert_eq!(fact.range(), range(3, 8));
+    assert_eq!(fact.level(), "outer");
 }
 
 #[test]

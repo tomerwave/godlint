@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::path::PathBuf;
 
 use godlint_core::{
@@ -29,6 +27,10 @@ fn references(facts: &WorkflowFacts) -> Vec<&str> {
 
 fn text(facts: &WorkflowFacts, range: SourceRange) -> &str {
     &facts.file().text()[range.start()..range.end()]
+}
+
+fn text_at(facts: &WorkflowFacts, range: Option<SourceRange>) -> Option<&str> {
+    range.map(|range| text(facts, range))
 }
 
 const WORKFLOW: &str = "name: CI
@@ -344,10 +346,10 @@ fn assert_checkout_step(facts: &WorkflowFacts, checkout: &StepFact) {
     assert_eq!(text(facts, checkout.range()), "name");
     assert_eq!(checkout.job(), "build");
     assert_eq!(checkout.name(), Some("Checkout source"));
-    assert_eq!(text(facts, checkout.uses().unwrap()), "actions/checkout@v4");
+    assert_eq!(text_at(facts, checkout.uses()), Some("actions/checkout@v4"));
     assert_eq!(
-        text(facts, checkout.condition().unwrap()),
-        "${{ GitHub.ref == 'refs/heads/main' }}"
+        text_at(facts, checkout.condition()),
+        Some("${{ GitHub.ref == 'refs/heads/main' }}")
     );
     assert_eq!(
         checkout
@@ -368,7 +370,9 @@ fn assert_checkout_step(facts: &WorkflowFacts, checkout: &StepFact) {
 fn assert_command_step(facts: &WorkflowFacts, command: &StepFact) {
     assert_eq!(text(facts, command.range()), "run");
     assert_eq!(command.name(), None);
-    assert!(command.run().unwrap().contains("${{ github.actor }}"));
+    let run = command.run().unwrap_or_default();
+
+    assert!(run.contains("${{ github.actor }}"));
 }
 
 #[test]
@@ -405,8 +409,8 @@ fn assert_job_needs(job: &JobFact, expected: &[&str]) {
 fn assert_reusable_job(facts: &WorkflowFacts, release: &JobFact) {
     assert_eq!(release.step_count(), 0);
     assert_eq!(
-        text(facts, release.calls_workflow().unwrap()),
-        "./.github/workflows/release.yml"
+        text_at(facts, release.calls_workflow()),
+        Some("./.github/workflows/release.yml")
     );
     match release.secrets() {
         Some(Secrets::Inherit { range }) => assert_eq!(text(facts, *range), "inherit"),
@@ -416,8 +420,8 @@ fn assert_reusable_job(facts: &WorkflowFacts, release: &JobFact) {
 
 fn assert_named_secrets(facts: &WorkflowFacts, deploy: &JobFact) {
     assert_eq!(
-        text(facts, deploy.calls_workflow().unwrap()),
-        "owner/repository/.github/workflows/deploy.yml@v1"
+        text_at(facts, deploy.calls_workflow()),
+        Some("owner/repository/.github/workflows/deploy.yml@v1")
     );
     match deploy.secrets() {
         Some(Secrets::Named(settings)) => {

@@ -46,6 +46,7 @@ const VOCABULARY: Vocabulary = Vocabulary {
     assertion,
     import,
     comment_kind,
+    is_lint_attribute,
     has_implicit_tail_return,
 };
 
@@ -357,6 +358,39 @@ const COMMENT_PREFIXES: [(&str, CommentKind); 7] = [
 
 fn comment_kind(node: Node<'_>, source: &str) -> Option<CommentKind> {
     super::vocabulary::prefixed_comment(node, source, &COMMENT_PREFIXES)
+}
+
+const SILENCING_LEVELS: [&str; 2] = ["allow", "expect"];
+
+fn is_lint_attribute(node: Node<'_>, source: &str) -> bool {
+    node.kind() == "identifier"
+        && source
+            .get(node.byte_range())
+            .is_some_and(|text| SILENCING_LEVELS.contains(&text))
+        && (names_attribute(node) || is_conditional_attribute(node, source))
+}
+
+fn names_attribute(node: Node<'_>) -> bool {
+    node.parent()
+        .is_some_and(|parent| parent.kind() == "attribute" && parent.named_child(0) == Some(node))
+}
+
+fn is_conditional_attribute(node: Node<'_>, source: &str) -> bool {
+    let Some(arguments) = node.parent() else {
+        return false;
+    };
+    let Some(attribute) = arguments.parent() else {
+        return false;
+    };
+    let path = attribute
+        .named_child(0)
+        .and_then(|path| source.get(path.byte_range()));
+
+    attribute.kind() == "attribute"
+        && path == Some("cfg_attr")
+        && node
+            .next_named_sibling()
+            .is_some_and(|next| next.kind() == "token_tree")
 }
 
 fn has_implicit_tail_return(node: Node<'_>) -> bool {

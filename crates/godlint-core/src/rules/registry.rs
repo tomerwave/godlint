@@ -21,14 +21,15 @@ use crate::{
         no_dynamic_execution::NoDynamicExecution, no_empty_test::NoEmptyTest,
         no_environment_literal::NoEnvironmentLiteral, no_focused_test::NoFocusedTest,
         no_inline_script::NoInlineScript, no_insecure_random::NoInsecureRandom,
-        no_internal_import::NoInternalImport, no_monolithic_job::NoMonolithicJob,
-        no_network_in_unit_test::NoNetworkInUnitTest, no_opener_command::NoOpenerCommand,
-        no_production_log::NoProductionLog, no_randomness_without_seed::NoRandomnessWithoutSeed,
-        no_shell_command::NoShellCommand, no_silenced_failure::NoSilencedFailure,
-        no_skipped_test::NoSkippedTest, no_sleep_in_test::NoSleepInTest,
-        no_test_helper_in_production::NoTestHelperInProduction, no_weak_hash::NoWeakHash,
-        no_workflow_comments::NoWorkflowComments, overprovisioned_secrets::OverprovisionedSecrets,
-        parameter_count::ParameterCount, pin_third_party_actions::PinThirdPartyActions,
+        no_internal_import::NoInternalImport, no_lint_suppression::NoLintSuppression,
+        no_monolithic_job::NoMonolithicJob, no_network_in_unit_test::NoNetworkInUnitTest,
+        no_opener_command::NoOpenerCommand, no_production_log::NoProductionLog,
+        no_randomness_without_seed::NoRandomnessWithoutSeed, no_shell_command::NoShellCommand,
+        no_silenced_failure::NoSilencedFailure, no_skipped_test::NoSkippedTest,
+        no_sleep_in_test::NoSleepInTest, no_test_helper_in_production::NoTestHelperInProduction,
+        no_weak_hash::NoWeakHash, no_workflow_comments::NoWorkflowComments,
+        overprovisioned_secrets::OverprovisionedSecrets, parameter_count::ParameterCount,
+        pin_third_party_actions::PinThirdPartyActions,
         pulumi_protect_stateful::PulumiProtectStateful,
         pulumi_unchecked_config::PulumiUncheckedConfig,
         redundant_catch_rethrow::RedundantCatchRethrow, restricted_call::RestrictedCall,
@@ -83,6 +84,7 @@ registrations! {
     NoComments => no_comments, true;
     AccountableSuppression => accountable_suppression, false;
     UnusedSuppression => unused_suppression, false;
+    NoLintSuppression => no_lint_suppression, true;
     RestrictedCall => restricted_call, true;
     NoDynamicExecution => no_dynamic_execution, true;
     DirectEnvironmentRead => direct_environment_read, true;

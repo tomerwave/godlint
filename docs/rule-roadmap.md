@@ -7,8 +7,8 @@ repository intent as code output scales.
 Shipped rules include `reliability/no-control-flow-in-finally`, `reliability/redundant-catch-rethrow`,
 `repository/no-committed-secret-file`, `style/no-commented-code`, and
 `maintainability/no-duplicate-string`, `infra/pulumi-protect-stateful`, `infra/pulumi-unchecked-config`,
-`dependencies/exact-versions`, `architecture/no-environment-literal`, and
-`architecture/no-opener-command`.
+`policy/no-lint-suppression`, `dependencies/exact-versions`, `architecture/no-environment-literal`,
+and `architecture/no-opener-command`.
 
 It should enforce decisions that need one organization-level policy across Rust,
 JavaScript/TypeScript, and Python. It should not reimplement formatters, compilers, or
@@ -209,6 +209,7 @@ thresholds are not listed per rule: a repository adopts them through a suite, an
 | `policy/todo-requires-reference` | Shipped | High | All comment syntaxes and Python docstrings | `markers`, `reference-prefixes` |
 | `style/no-comments` | Shipped | High, but opinionated | All comment syntaxes and Python docstrings | `allow-doc-comments` |
 | `policy/accountable-suppression` | Shipped | High | All comment syntaxes and Python docstrings | `require-owner`, `require-expiry` |
+| `policy/no-lint-suppression` | Shipped | High | All comment syntaxes and Rust lint attributes; in `recommended@1` | `include-godlint` |
 
 `style/no-comments` is a policy rather than a defect check, which is why it sits in the
 `style` category and is off unless a repository opts in. It states that code should carry

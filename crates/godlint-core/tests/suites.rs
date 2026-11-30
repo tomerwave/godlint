@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::fs;
 
 use godlint_core::{
@@ -56,7 +54,7 @@ fn recommended_enables_every_rule_at_error() {
     );
 }
 
-fn documented_thresholds() -> Vec<(String, u32)> {
+fn documented_thresholds() -> Vec<(String, Option<u32>)> {
     let roadmap = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/rule-roadmap.md");
     let text = fs::read_to_string(roadmap).unwrap_or_else(|error| panic!("reads roadmap: {error}"));
 
@@ -71,12 +69,12 @@ fn is_recommended_header(line: &str) -> bool {
     line.starts_with('|') && line.contains("`recommended@1`")
 }
 
-fn documented_threshold(line: &str) -> Option<(String, u32)> {
+fn documented_threshold(line: &str) -> Option<(String, Option<u32>)> {
     let mut cells = line.split('|').map(str::trim).skip(1);
     let rule = documented_rule(cells.next()?)?;
     let threshold = cells.next()?.parse().ok()?;
 
-    Some((rule.to_owned(), threshold))
+    Some((rule.to_owned(), Some(threshold)))
 }
 
 fn documented_rule(cell: &str) -> Option<&str> {
@@ -85,73 +83,60 @@ fn documented_rule(cell: &str) -> Option<&str> {
         .filter(|rule| rule.starts_with("maintainability/") || rule.starts_with("ci/"))
 }
 
-fn configured_line_limits(config: &Config) -> Vec<(&'static str, u32)> {
+fn configured_line_limits(config: &Config) -> Vec<(&'static str, Option<u32>)> {
     let rules = &config.rules;
 
     vec![
         (
             "maintainability/file-size",
-            rules.file_size.as_ref().expect("file").max_lines.get(),
+            rules.file_size.as_ref().map(|rule| rule.max_lines.get()),
         ),
         (
             "maintainability/function-size",
-            rules.function_size.as_ref().expect("size").max_lines.get(),
+            rules
+                .function_size
+                .as_ref()
+                .map(|rule| rule.max_lines.get()),
         ),
     ]
 }
 
-fn configured_count_limits(config: &Config) -> Vec<(&'static str, u32)> {
+fn configured_count_limits(config: &Config) -> Vec<(&'static str, Option<u32>)> {
     let rules = &config.rules;
 
     vec![
         (
             "maintainability/function-nesting",
-            rules.function_nesting.as_ref().expect("nesting").limit(),
+            rules.function_nesting.as_ref().map(|rule| rule.limit()),
         ),
         (
             "maintainability/parameter-count",
-            rules.parameter_count.as_ref().expect("parameters").limit(),
+            rules.parameter_count.as_ref().map(|rule| rule.limit()),
         ),
         (
             "maintainability/decision-complexity",
-            rules
-                .decision_complexity
-                .as_ref()
-                .expect("complexity")
-                .limit(),
+            rules.decision_complexity.as_ref().map(|rule| rule.limit()),
         ),
         (
             "maintainability/condition-complexity",
-            rules
-                .condition_complexity
-                .as_ref()
-                .expect("operators")
-                .limit(),
+            rules.condition_complexity.as_ref().map(|rule| rule.limit()),
         ),
         (
             "maintainability/cognitive-complexity",
-            rules
-                .cognitive_complexity
-                .as_ref()
-                .expect("cognitive")
-                .limit(),
+            rules.cognitive_complexity.as_ref().map(|rule| rule.limit()),
         ),
         (
             "maintainability/return-count",
-            rules.return_count.as_ref().expect("returns").limit(),
+            rules.return_count.as_ref().map(|rule| rule.limit()),
         ),
         (
             "maintainability/function-statements",
-            rules
-                .function_statements
-                .as_ref()
-                .expect("statements")
-                .limit(),
+            rules.function_statements.as_ref().map(|rule| rule.limit()),
         ),
     ]
 }
 
-fn configured_workflow_limits(config: &Config) -> Vec<(&'static str, u32)> {
+fn configured_workflow_limits(config: &Config) -> Vec<(&'static str, Option<u32>)> {
     let rules = &config.rules;
 
     vec![
@@ -160,22 +145,16 @@ fn configured_workflow_limits(config: &Config) -> Vec<(&'static str, u32)> {
             rules
                 .no_inline_script
                 .as_ref()
-                .expect("inline script")
-                .max_lines
-                .get(),
+                .map(|rule| rule.max_lines.get()),
         ),
         (
             "ci/no-monolithic-job",
-            rules
-                .no_monolithic_job
-                .as_ref()
-                .expect("monolithic job")
-                .limit(),
+            rules.no_monolithic_job.as_ref().map(|rule| rule.limit()),
         ),
     ]
 }
 
-fn configured_limits(config: &Config) -> Vec<(String, u32)> {
+fn configured_limits(config: &Config) -> Vec<(String, Option<u32>)> {
     configured_line_limits(config)
         .into_iter()
         .chain(configured_count_limits(config))
@@ -230,9 +209,8 @@ fn a_rules_entry_overrides_the_suite() {
             .rules
             .function_nesting
             .as_ref()
-            .expect("nesting")
-            .limit(),
-        2,
+            .map(|rule| rule.limit()),
+        Some(2),
         "a rule the repository did not name still comes from the suite"
     );
 }
