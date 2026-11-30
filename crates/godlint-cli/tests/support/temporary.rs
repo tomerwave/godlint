@@ -25,13 +25,12 @@ impl TemporaryDirectory {
         }
     }
 
-    #[allow(dead_code)]
     pub fn path(&self) -> &Path {
         &self.path
     }
 
     pub fn write(&self, relative_path: &str, contents: &str) -> PathBuf {
-        let path = self.path.join(relative_path);
+        let path = self.path().join(relative_path);
 
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).unwrap_or_else(|error| panic!("creates parent: {error}"));
@@ -46,7 +45,7 @@ impl TemporaryDirectory {
 
 impl Drop for TemporaryDirectory {
     fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.path);
+        let _ = fs::remove_dir_all(self.path());
     }
 }
 

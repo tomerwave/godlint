@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::path::PathBuf;
 
 use godlint_core::{
@@ -344,10 +342,13 @@ fn assert_checkout_step(facts: &WorkflowFacts, checkout: &StepFact) {
     assert_eq!(text(facts, checkout.range()), "name");
     assert_eq!(checkout.job(), "build");
     assert_eq!(checkout.name(), Some("Checkout source"));
-    assert_eq!(text(facts, checkout.uses().unwrap()), "actions/checkout@v4");
     assert_eq!(
-        text(facts, checkout.condition().unwrap()),
-        "${{ GitHub.ref == 'refs/heads/main' }}"
+        checkout.uses().map(|range| text(facts, range)),
+        Some("actions/checkout@v4")
+    );
+    assert_eq!(
+        checkout.condition().map(|range| text(facts, range)),
+        Some("${{ GitHub.ref == 'refs/heads/main' }}")
     );
     assert_eq!(
         checkout
@@ -368,7 +369,11 @@ fn assert_checkout_step(facts: &WorkflowFacts, checkout: &StepFact) {
 fn assert_command_step(facts: &WorkflowFacts, command: &StepFact) {
     assert_eq!(text(facts, command.range()), "run");
     assert_eq!(command.name(), None);
-    assert!(command.run().unwrap().contains("${{ github.actor }}"));
+    assert!(
+        command
+            .run()
+            .is_some_and(|run| run.contains("${{ github.actor }}"))
+    );
 }
 
 #[test]
@@ -405,8 +410,8 @@ fn assert_job_needs(job: &JobFact, expected: &[&str]) {
 fn assert_reusable_job(facts: &WorkflowFacts, release: &JobFact) {
     assert_eq!(release.step_count(), 0);
     assert_eq!(
-        text(facts, release.calls_workflow().unwrap()),
-        "./.github/workflows/release.yml"
+        release.calls_workflow().map(|range| text(facts, range)),
+        Some("./.github/workflows/release.yml")
     );
     match release.secrets() {
         Some(Secrets::Inherit { range }) => assert_eq!(text(facts, *range), "inherit"),
@@ -416,8 +421,8 @@ fn assert_reusable_job(facts: &WorkflowFacts, release: &JobFact) {
 
 fn assert_named_secrets(facts: &WorkflowFacts, deploy: &JobFact) {
     assert_eq!(
-        text(facts, deploy.calls_workflow().unwrap()),
-        "owner/repository/.github/workflows/deploy.yml@v1"
+        deploy.calls_workflow().map(|range| text(facts, range)),
+        Some("owner/repository/.github/workflows/deploy.yml@v1")
     );
     match deploy.secrets() {
         Some(Secrets::Named(settings)) => {

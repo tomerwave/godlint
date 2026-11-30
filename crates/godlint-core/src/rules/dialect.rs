@@ -18,7 +18,6 @@ pub(super) fn supports(languages: Languages, file: &TextFile) -> bool {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod tests {
     use std::path::PathBuf;
 

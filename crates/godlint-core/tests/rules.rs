@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 #[path = "rules/support.rs"]
 mod support;
 
