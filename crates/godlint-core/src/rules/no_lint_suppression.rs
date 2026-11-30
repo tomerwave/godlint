@@ -66,12 +66,7 @@ impl CommentRule for NoLintSuppression {
         }
 
         lines(comment.text())
-            .enumerate()
-            .find_map(|(index, (_, line))| {
-                let opened = opening(line, comment.kind(), index == 0);
-
-                directive(opened, configuration)
-            })
+            .find_map(|(_, line)| directive(opening(line, comment.kind(), false), configuration))
             .map(|directive| {
                 let violation = Violation::LintSuppression {
                     directive: directive.join(" "),
