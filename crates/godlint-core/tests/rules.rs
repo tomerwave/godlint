@@ -184,6 +184,9 @@ mod restricted_call;
 #[path = "rules/todo_requires_reference.rs"]
 mod todo_requires_reference;
 
+#[path = "rules/no_lint_suppression.rs"]
+mod no_lint_suppression;
+
 #[path = "rules/template_injection.rs"]
 mod template_injection;
 

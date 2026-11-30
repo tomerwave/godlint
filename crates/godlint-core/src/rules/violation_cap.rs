@@ -10,7 +10,7 @@ impl Violation {
             Self::TemplateInjection { certain: false, .. } => Severity::Warning,
             Self::Limit { .. } | Self::EmptyBody | Self::EmptyErrorHandler => Severity::Error,
             Self::MissingReference { .. } | Self::CommentNotPermitted | Self::WorkflowCommentNotPermitted => Severity::Error,
-            Self::UnaccountableSuppression { .. } | Self::UnusedSuppression | Self::RestrictedCall { .. } => Severity::Error,
+            Self::UnaccountableSuppression { .. } | Self::UnusedSuppression | Self::LintSuppression { .. } | Self::RestrictedCall { .. } => Severity::Error,
             Self::DynamicExecution { .. } | Self::DirectEnvironmentRead { .. } | Self::TimerWithoutDelay { .. } => Severity::Error,
             Self::ProductionLog { .. } | Self::InsecureRandom { .. } | Self::WeakHash { .. } => Severity::Error,
             Self::FocusedTest | Self::SkippedTest | Self::EmptyTest => Severity::Error,

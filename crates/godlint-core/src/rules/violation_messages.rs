@@ -98,3 +98,6 @@ pub(super) const COMMENT_NOT_PERMITTED: &str =
 
 pub(super) const WORKFLOW_COMMENT_NOT_PERMITTED: &str =
     "Workflow comment is not permitted; name the step clearly or move the rationale into docs/.";
+
+pub(super) const LINT_SUPPRESSION: &str =
+    "silences a check; fix the code, or fix the rule upstream, instead of suppressing it.";

@@ -7,6 +7,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [Unreleased]
+
+### Added
+
+- `policy/no-lint-suppression` reports a directive that silences another tool's check:
+  `eslint-disable`, `biome-ignore`, `oxlint-disable`, `deno-lint-ignore`, `@ts-ignore`,
+  `@ts-expect-error`, `@ts-nocheck`, `noqa`, `type: ignore`, `pyright: ignore`, `pylint: disable`,
+  `nolint` and `lint:ignore` comments, and Rust `#[allow(...)]` and `#[expect(...)]` attributes,
+  including inner ones and under `cfg_attr`. A directive counts only where it opens the comment, so
+  prose mentioning one is silent. Godlint's own `godlint-ignore-*` directives are reported only with
+  `include-godlint: true`. It runs at `error` in `recommended@1`.
+
+### Internal
+
+- Rust lint attributes become a `LintAttributeFact`; the other languages emit none. Not observable on
+  its own.
+- The test suites lint without `#![allow(clippy::expect_used, clippy::unwrap_used)]`: a root
+  `clippy.toml` allows both inside tests, helpers outside a `#[test]` return `Option` for the test to
+  assert on, and the test `TemporaryDirectory::path` is used rather than allowed dead.
+- `AccountableSuppressionRule` and the new rule's configuration move to `config/suppression_rules.rs`,
+  the policy suite to `suites/policy.rs`, and the comment fact builder to `analyzers/annotations.rs`,
+  keeping each file under the file-size limit. Not observable.
+
 ## [0.13.0] - 2026-11-28
 
 ### Added

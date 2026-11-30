@@ -31,6 +31,9 @@ pub enum Violation {
         defect: SuppressionDefect,
     },
     UnusedSuppression,
+    LintSuppression {
+        directive: String,
+    },
     RestrictedCall {
         callee: String,
     },
@@ -296,6 +299,7 @@ impl fmt::Display for Violation {
             Self::WorkflowCommentNotPermitted => formatter.write_str(WORKFLOW_COMMENT_NOT_PERMITTED),
             Self::UnaccountableSuppression { defect } => defect.fmt(formatter),
             Self::UnusedSuppression => formatter.write_str(UNUSED_SUPPRESSION),
+            Self::LintSuppression { directive } => write!(formatter, "{directive} {LINT_SUPPRESSION}"),
             Self::RestrictedCall { callee } => write!(formatter, "{callee} {RESTRICTED_CALL}"),
             Self::DynamicExecution { callee } => write!(formatter, "{callee} {DYNAMIC_EXECUTION}"),
             Self::DirectEnvironmentRead { target } => environment(formatter, target),

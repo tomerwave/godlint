@@ -1,6 +1,6 @@
 # Rule reference
 
-Sixty-three rules are implemented. Every one has an identifier of the form `family/name`, which is
+Sixty-four rules are implemented. Every one has an identifier of the form `family/name`, which is
 what a configuration entry and a suppression directive both name. [The rule roadmap](rule-roadmap.md)
 records the families still to come, and the reasoning behind each threshold `recommended@1` sets.
 [Language support](#language-support) records which languages each rule covers.
@@ -62,6 +62,7 @@ enforced there.
 | `maintainability/parameter-count` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/return-count` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `policy/accountable-suppression` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `policy/no-lint-suppression` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `policy/todo-requires-reference` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `policy/unused-suppression` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `reliability/empty-error-handler` | ✓ | ✓ | — | — | — | — |
@@ -160,9 +161,34 @@ this condition's operator count.
 | `policy/todo-requires-reference` | A TODO-style marker with no issue reference |  |
 | `policy/accountable-suppression` | A suppression that cannot account for itself |  |
 | `policy/unused-suppression` | A suppression that silences nothing |  |
+| `policy/no-lint-suppression` | A directive or attribute that silences another tool's check |  |
 
-Neither policy rule about suppressions can itself be suppressed. See
+Neither `accountable-suppression` nor `unused-suppression` can itself be suppressed. See
 [inline suppression](suppressions.md).
+
+`no-lint-suppression` reports a comment that opens with another tool's suppression directive:
+`eslint-disable` (and `-line`, `-next-line`), `biome-ignore` (and `-all`, `-start`), `oxlint-disable`
+(and `-line`, `-next-line`), `deno-lint-ignore` (and `-file`), `@ts-ignore`, `@ts-expect-error`,
+`@ts-nocheck`, `noqa`, `ruff: noqa`, `flake8: noqa`, `type: ignore`, `pyright: ignore`,
+`pylint: disable` (and `disable-next`), Go's `nolint`, and staticcheck's `lint:ignore` and
+`lint:file-ignore`. In Rust it reports `#[allow(...)]`, `#![allow(...)]`, `#[expect(...)]`,
+`#![expect(...)]`, and either one under `cfg_attr`; `deny`, `warn`, `derive` and `cfg` are silent. The
+fix is to change the code until the check passes, or, when the check is wrong, to fix it in the tool
+that owns it. Clippy's `allow-expect-in-tests` and its kin in `clippy.toml` are that second route.
+
+A directive counts only where it opens a line of the comment, after whitespace and comment
+punctuation, the same test [inline suppression](suppressions.md#syntax) applies to Godlint's own; a
+Python `# noqa` trailing a statement still opens its comment. Prose that mentions a directive is
+silent, and so is a near miss such as `eslint-disabled` or `noqa-style`: the directive must end at
+whitespace, the end of the comment, or one of `:`, `[`, `=` and `(`. Matching ignores ASCII case,
+because flake8 accepts `# NOQA`. A shebang and a Python docstring are never directives. A block comment
+is reported once, at its start.
+
+Godlint's own `godlint-ignore-next-line` and `godlint-ignore-enclosing` are not reported by default,
+because `accountable-suppression` already holds them to an owner, an expiry and a reason.
+`include-godlint: true` reports them too, for a repository that wants no exceptions at all; they still
+suppress, and the finding is how the exception stays visible. `recommended@1` enables the rule at
+`error` with `include-godlint: false`.
 
 ## Style
 

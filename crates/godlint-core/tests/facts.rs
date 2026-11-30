@@ -4,7 +4,8 @@ use godlint_core::{
     facts::{
         AccessFact, BlockDepth, CallArgument, CallFact, CallFactDetails, CallTarget,
         CognitiveScore, CommentFact, CommentKind, DecisionPoints, ErrorHandlerFact, FunctionFact,
-        FunctionFactDetails, FunctionFactError, ParameterCount, ReturnPaths, StatementCount,
+        FunctionFactDetails, FunctionFactError, LintAttributeFact, ParameterCount, ReturnPaths,
+        StatementCount,
     },
     source::{SourceFile, SourceRange},
 };
@@ -82,6 +83,15 @@ fn records_a_comment_with_its_kind() {
     assert_eq!(fact.range(), range(0, 11));
     assert_eq!(fact.kind(), CommentKind::Line);
     assert_eq!(fact.text(), "fn outer() ");
+}
+
+#[test]
+fn records_a_lint_attribute() {
+    let fact = LintAttributeFact::new(source(), range(3, 8));
+
+    assert_eq!(fact.source(), &source());
+    assert_eq!(fact.range(), range(3, 8));
+    assert_eq!(fact.level(), "outer");
 }
 
 #[test]

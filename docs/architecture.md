@@ -68,6 +68,13 @@ has no call-site generics, and a Rust turbofish or a Go generic call has a calle
 not read, so no call fact exists to carry the flag. The question lives in the vocabulary rather than
 the shared extractor so that the field name stays inside the language module.
 
+A `LintAttributeFact` records a Rust attribute that lowers a lint level: the `allow` or `expect`
+naming an outer or inner attribute, or the same name heading an argument of `cfg_attr`. Its level is
+the name, and its range is the name rather than the whole attribute. `deny`, `warn` and `forbid`
+raise a level and are not recorded. It is the only fact Python, JavaScript, TypeScript and Go never
+emit, because none of them silences a check with syntax: their linters read comments, which
+`CommentFact` already carries. `analyzers::annotations` builds it beside `CommentFact`.
+
 The macro flag exists because a name is not enough to identify a callee in Rust. A grammar
 names a macro without its `!`, so a `fn dbg` and the `dbg!` macro reach a rule as the same
 string, and restricting one restricted the other. Rules spell a macro callee with its `!`,

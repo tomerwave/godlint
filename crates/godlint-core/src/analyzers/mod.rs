@@ -6,13 +6,15 @@ use crate::{
     facts::{
         AccessFact, AssertionFact, AssertionFactDetails, CallArgument, CallFact, CallFactDetails,
         CallTarget, CommentFact, ConditionFact, ErrorHandlerFact, FinallyFact, FunctionFact,
-        FunctionFactDetails, FunctionFactError, ImportFact, TestFact, TestFactDetails, TestFocus,
+        FunctionFactDetails, FunctionFactError, ImportFact, LintAttributeFact, TestFact,
+        TestFactDetails, TestFocus,
     },
     source::{Language, SourceFile, SourceFileError, SourceRange},
 };
 
 use self::vocabulary::{Argument, Focus, Vocabulary};
 
+mod annotations;
 mod control_flow;
 mod ecmascript;
 mod go;
@@ -50,6 +52,10 @@ impl SourceFacts {
 
     pub fn comments(&self) -> &[CommentFact] {
         &self.collected.comments
+    }
+
+    pub fn lint_attributes(&self) -> &[LintAttributeFact] {
+        &self.collected.lint_attributes
     }
 
     pub fn calls(&self) -> &[CallFact] {
@@ -160,6 +166,7 @@ struct Collected {
     functions: Vec<FunctionFact>,
     tests: Vec<TestFact>,
     comments: Vec<CommentFact>,
+    lint_attributes: Vec<LintAttributeFact>,
     calls: Vec<CallFact>,
     conditions: Vec<ConditionFact>,
     error_handlers: Vec<ErrorHandlerFact>,
@@ -189,7 +196,9 @@ impl Collected {
             .extend(function_fact(node, source, vocabulary)?);
         self.tests.extend(test_fact(node, source, vocabulary)?);
         self.comments
-            .extend(comment_fact(node, source, vocabulary)?);
+            .extend(annotations::comment_fact(node, source, vocabulary)?);
+        self.lint_attributes
+            .extend(annotations::lint_attribute_fact(node, source, vocabulary)?);
 
         Ok(())
     }
@@ -460,19 +469,6 @@ fn direct_path(node: Node<'_>, source: &SourceFile, vocabulary: &Vocabulary) -> 
         .source()
         .get(node.byte_range())
         .and_then(|text| (vocabulary.direct_path)(text))
-}
-
-fn comment_fact(
-    node: Node<'_>,
-    source: &SourceFile,
-    vocabulary: &Vocabulary,
-) -> Result<Option<CommentFact>, AnalyzerError> {
-    let Some(kind) = (vocabulary.comment_kind)(node, source.source()) else {
-        return Ok(None);
-    };
-    let range = node_range(node, source)?;
-
-    Ok(Some(CommentFact::new(source.clone(), range, kind)))
 }
 
 fn function_fact(

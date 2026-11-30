@@ -20,6 +20,9 @@ mod go;
 #[path = "analyzers/manifest.rs"]
 mod manifest;
 
+#[path = "analyzers/lint_attributes.rs"]
+mod lint_attributes;
+
 const SUPPORTED: [&str; 11] = [
     "rs", "js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts", "py", "pyi",
 ];
