@@ -76,6 +76,7 @@ pub(crate) struct Vocabulary {
     pub argument: fn(Node<'_>) -> Option<Argument<'_>>,
     pub literal: fn(Node<'_>, &str) -> Option<String>,
     pub properties: fn(Node<'_>) -> Option<Vec<Argument<'_>>>,
+    pub elements: fn(Node<'_>) -> Option<Vec<Argument<'_>>>,
     pub has_type_arguments: fn(Node<'_>) -> bool,
     pub test: for<'tree> fn(Node<'tree>, &str) -> Option<TestDeclaration<'tree>>,
     pub assertion: for<'tree> fn(Node<'tree>, &str) -> Option<Assertion<'tree>>,
@@ -86,6 +87,31 @@ pub(crate) struct Vocabulary {
 
 pub(crate) fn no_properties(_node: Node<'_>) -> Option<Vec<Argument<'_>>> {
     None
+}
+
+pub(crate) fn no_elements(_node: Node<'_>) -> Option<Vec<Argument<'_>>> {
+    None
+}
+
+pub(crate) fn sequence_elements<'tree>(
+    node: Node<'tree>,
+    kinds: &[&str],
+) -> Option<Vec<Argument<'tree>>> {
+    if !kinds.contains(&node.kind()) {
+        return None;
+    }
+
+    let mut cursor = node.walk();
+
+    Some(
+        node.named_children(&mut cursor)
+            .filter(|element| !element.is_extra())
+            .map(|element| Argument {
+                name: None,
+                value: element,
+            })
+            .collect(),
+    )
 }
 
 pub(crate) fn no_type_arguments(_node: Node<'_>) -> bool {
