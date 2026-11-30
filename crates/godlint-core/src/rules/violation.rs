@@ -147,6 +147,10 @@ pub enum Violation {
     DuplicateString {
         value: String,
     },
+    EnvironmentLiteral {
+        value: String,
+        name: String,
+    },
     RestrictedImport {
         module: String,
     },
@@ -224,6 +228,13 @@ fn independent(formatter: &mut fmt::Formatter<'_>, set: &str, from: &str, to: &s
 
 fn environment(formatter: &mut fmt::Formatter<'_>, target: &str) -> fmt::Result {
     write!(formatter, "{target} {ENVIRONMENT_READ}")
+}
+
+fn environment_literal(formatter: &mut fmt::Formatter<'_>, value: &str, name: &str) -> fmt::Result {
+    write!(
+        formatter,
+        "\"{value}\" names the {name} environment; {ENVIRONMENT_LITERAL}"
+    )
 }
 
 fn helper(formatter: &mut fmt::Formatter<'_>, module: &str, segment: &str) -> fmt::Result {
@@ -353,6 +364,7 @@ impl fmt::Display for Violation {
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
             Self::CommentedCode => formatter.write_str(COMMENTED_CODE),
             Self::DuplicateString { value } => write!(formatter, "\"{value}\" {DUPLICATE_STRING}"),
+            Self::EnvironmentLiteral { value, name } => environment_literal(formatter, value, name),
             Self::InsecureRandom { callee, secure } => insecure_random(formatter, callee, secure),
         }
     }

@@ -20,6 +20,17 @@ speaks about.
 - The GitHub Action takes a `base` input. On a pull request it defaults to the pull request's base
   commit, which it fetches when the checkout lacks it, and it passes `--base` only to a Godlint that
   understands it.
+- `architecture/no-environment-literal` reports a string literal naming a deployment environment
+  listed in `names`: the whole literal, or a segment bounded by `.`, `-`, `_`, `/` or `:`, ignoring
+  ASCII case — `"api.staging.example.com"`, `"monada-production"`. Prose such as
+  `"not for production use"` and comments are silent, and `NODE_ENV === "production"` is reported.
+  `allow-in` exempts the configuration module that maps environments. It runs at `error` in
+  `recommended@1` with no names, so it is silent until configured.
+
+### Internal
+
+- `maintainability/no-duplicate-string`'s string-literal scanner moves to a shared module, unchanged.
+  Not observable.
 
 ## [0.13.0] - 2026-11-28
 

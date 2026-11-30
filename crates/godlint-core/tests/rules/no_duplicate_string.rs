@@ -25,3 +25,14 @@ fn ignores_unterminated_values() {
         "version: 1\nrules:\n  maintainability/no-duplicate-string:\n    severity: error\n";
     assert!(rule_violations(no_duplicate_string::evaluate, "x.py", "value =\n", config).is_empty());
 }
+
+#[test]
+fn reads_a_single_quoted_value_across_lines() {
+    let config =
+        "version: 1\nrules:\n  maintainability/no-duplicate-string:\n    severity: error\n";
+    let source = "a = 'https://example.com/\nvalue'\nb = 'https://example.com/\nvalue'\n";
+    assert_eq!(
+        rule_violations(no_duplicate_string::evaluate, "x.py", source, config).len(),
+        2
+    );
+}

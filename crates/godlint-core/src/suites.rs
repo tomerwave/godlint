@@ -19,6 +19,8 @@ use crate::config::{
     default_test_paths, default_trusted_owners,
 };
 
+mod vocabulary;
+
 pub const RECOMMENDED: &str = "recommended@1";
 
 type Expand = fn(&mut Rules);
@@ -54,6 +56,7 @@ fn recommended(rules: &mut Rules) {
     git_policy(rules);
     dependencies(rules);
     continuous_integration(rules);
+    vocabulary::project_vocabulary(rules);
 }
 
 fn dependencies(rules: &mut Rules) {

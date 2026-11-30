@@ -8,10 +8,12 @@ mod adr;
 mod error;
 mod rules;
 mod validate;
+mod vocabulary;
 
 pub use adr::*;
 pub use error::ConfigError;
 pub use rules::*;
+pub use vocabulary::*;
 
 pub const DEFAULT_EXCLUDES: [&str; 12] = [
     ".git",
@@ -124,6 +126,8 @@ pub struct Rules {
     pub no_insecure_random: Option<NoInsecureRandomRule>,
     #[serde(rename = "logging/no-production-log")]
     pub no_production_log: Option<NoProductionLogRule>,
+    #[serde(rename = "architecture/no-environment-literal")]
+    pub no_environment_literal: Option<NoEnvironmentLiteralRule>,
     #[serde(rename = "architecture/restricted-import")]
     pub restricted_import: Option<RestrictedImportRule>,
     #[serde(rename = "architecture/dependency-boundary")]
