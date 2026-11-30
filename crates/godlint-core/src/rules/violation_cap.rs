@@ -24,6 +24,7 @@ impl Violation {
             Self::RestrictedImport { .. } | Self::CrossedBoundary { .. } | Self::BrokeIndependence { .. } => Severity::Error,
             Self::ForbiddenDependency { .. } | Self::FilenameCase { .. } | Self::InvalidBranchName { .. } => Severity::Error,
             Self::DependencyPolicy { .. } => Severity::Error,
+            Self::EditedAcceptedAdr | Self::RemovedAcceptedAdr | Self::AcceptedAdrStatus { .. } => Severity::Error,
         }
     }
 }

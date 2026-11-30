@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 
 use godlint_core::{
     config::Config,
+    facts::BaseFileFact,
     paths,
     repository::RepositoryFacts,
     scan::{ScanReport, scan},
@@ -10,6 +11,8 @@ use godlint_core::{
 
 use crate::report;
 
+#[path = "base.rs"]
+mod base;
 #[path = "config.rs"]
 mod branch;
 
@@ -23,7 +26,7 @@ pub struct Workspace {
 }
 
 impl Workspace {
-    pub fn prepare(paths: &[String]) -> Result<Self, String> {
+    pub fn prepare(paths: &[String], base: Option<&str>) -> Result<Self, String> {
         let located = Located::new(paths)?;
         let path = located.root.join(CONFIG_NAME);
         let config =
@@ -33,11 +36,11 @@ impl Workspace {
             eprintln!("{notice}");
         }
 
-        let excludes = config.excludes();
+        let repository = repository_at(&located.root, base, &config)?;
 
         Ok(Self {
             config,
-            repository: repository(&located.root, &excludes)?,
+            repository,
             root: located.root,
             scan_paths: located.scan_paths,
         })
@@ -167,6 +170,35 @@ fn repository(root: &Path, excludes: &[String]) -> Result<RepositoryFacts, Strin
         .with_version_drifts(drifts)
         .with_secret_files(secret_files)
         .with_dependency_specs(dependency_specs))
+}
+
+fn repository_at(
+    root: &Path,
+    base: Option<&str>,
+    config: &Config,
+) -> Result<RepositoryFacts, String> {
+    let excludes = config.excludes();
+    let base_files = base_files(root, base, config, &excludes)?;
+
+    Ok(repository(root, &excludes)?.with_base_files(base_files))
+}
+
+fn base_files(
+    root: &Path,
+    base: Option<&str>,
+    config: &Config,
+    excludes: &[String],
+) -> Result<Vec<BaseFileFact>, String> {
+    let Some(reference) = base else {
+        return Ok(Vec::new());
+    };
+
+    let files = base::read(root, reference, &config.base_directories())?
+        .into_iter()
+        .filter(|file| !excluded(excludes, file.path_text()))
+        .collect();
+
+    Ok(RepositoryFacts::read_base_files(root, files))
 }
 
 fn excluded(excludes: &[String], path: &str) -> bool {

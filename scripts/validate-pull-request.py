@@ -53,6 +53,7 @@ UNMUTATED = {
     "crates/godlint-core/src/source.rs": "#245: position math; larger, and more of its mutants will be equivalent",
     "crates/godlint-core/src/config/mod.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/rules.rs": "#245: configuration parsing",
+    "crates/godlint-core/src/config/adr.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/validate.rs": "#245: configuration validation",
     "crates/godlint-core/src/config/error.rs": "#245: shapes the message a rejected configuration prints",
     "crates/godlint-core/src/repository.rs": "holds repository metadata; the rule and CLI fixtures exercise its only state",
@@ -287,7 +288,7 @@ def reported_dialects() -> dict[str, set[str]]:
             name = path.rsplit("/", 1)[-1]
             dialect = (
                 "Repository"
-                if path == "<branch>" or name in {"Cargo.toml", "package.json", "pyproject.toml", ".env", ".env.local", ".env.production", "credentials.json", "gcloud_credentials.json", "application_default_credentials.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"} or name.endswith((".pem", ".key", ".p12"))
+                if path == "<branch>" or name.endswith(".md") or name in {"Cargo.toml", "package.json", "pyproject.toml", ".env", ".env.local", ".env.production", "credentials.json", "gcloud_credentials.json", "application_default_credentials.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"} or name.endswith((".pem", ".key", ".p12"))
                 else DIALECTS.get(path.rsplit(".", 1)[-1])
             )
             if dialect is not None:

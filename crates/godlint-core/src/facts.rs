@@ -2,9 +2,11 @@ use std::{error::Error, fmt};
 
 use crate::source::{SourceFile, SourceRange, range_contains};
 
+pub mod base;
 pub mod manifest;
 pub mod workflow;
 
+pub use base::BaseFileFact;
 pub use manifest::DependencySpecFact;
 pub use workflow::{
     ActionFact, BooleanFact, CredentialFact, ExpressionFact, JobFact, Secrets, Setting, StepFact,

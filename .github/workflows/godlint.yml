@@ -19,4 +19,13 @@ jobs:
 
       - run: rustup toolchain install 1.97.1 --profile minimal
 
-      - run: cargo +1.97.1 run -p godlint-cli -- check --format github .
+      - name: Fetch the pull request base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE"
+
+      - name: Check
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'HEAD' }}
+        run: cargo +1.97.1 run -p godlint-cli -- check --format github --base "$BASE" .

@@ -9,6 +9,9 @@ mod bot_conditions;
 #[path = "rules/branch_naming.rs"]
 mod branch_naming;
 
+#[path = "rules/accepted_adr_immutable.rs"]
+mod accepted_adr_immutable;
+
 #[path = "rules/accountable_suppression.rs"]
 mod accountable_suppression;
 

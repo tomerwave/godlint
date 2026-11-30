@@ -12,7 +12,7 @@ use crate::{
     workspace::Workspace,
 };
 
-pub const USAGE: &str = "check [--format <format>] [paths...]";
+pub const USAGE: &str = "check [--format <format>] [--base <ref>] [paths...]";
 
 pub fn run(arguments: &[String]) -> Option<ExitCode> {
     let [command, paths @ ..] = arguments else {
@@ -37,8 +37,9 @@ fn check(arguments: &[String]) -> ExitCode {
 }
 
 fn run_check(arguments: &[String]) -> Result<ExitCode, String> {
-    let (format, paths) = requested(arguments)?;
-    let workspace = Workspace::prepare(&paths)?;
+    let requested = requested(arguments)?;
+    let format = requested.format;
+    let workspace = Workspace::prepare(&requested.paths, requested.base.as_deref())?;
     let report = workspace.scan()?;
     let today = Date::today().ok_or_else(|| "Unable to determine the current date.".to_owned())?;
     let findings = evaluate(
@@ -59,19 +60,59 @@ fn run_check(arguments: &[String]) -> Result<ExitCode, String> {
     ))
 }
 
-fn requested(arguments: &[String]) -> Result<(Format, Vec<String>), String> {
-    let mut format = Format::Terminal;
-    let mut paths = Vec::new();
+struct Requested {
+    format: Format,
+    base: Option<String>,
+    paths: Vec<String>,
+}
+
+fn requested(arguments: &[String]) -> Result<Requested, String> {
+    let mut requested = Requested {
+        format: Format::Terminal,
+        base: None,
+        paths: Vec::new(),
+    };
     let mut remaining = arguments.iter();
 
     while let Some(argument) = remaining.next() {
-        match named_format(argument, &mut remaining)? {
-            Some(requested) => format = requested,
-            None => paths.push(argument.clone()),
-        }
+        requested.take(argument, &mut remaining)?;
     }
 
-    Ok((format, paths))
+    Ok(requested)
+}
+
+impl Requested {
+    fn take<'a>(
+        &mut self,
+        argument: &str,
+        remaining: &mut impl Iterator<Item = &'a String>,
+    ) -> Result<(), String> {
+        if let Some(format) = named_format(argument, remaining)? {
+            self.format = format;
+        } else if let Some(base) = named_base(argument, remaining)? {
+            self.base = Some(base);
+        } else {
+            self.paths.push(argument.to_owned());
+        }
+
+        Ok(())
+    }
+}
+
+fn named_base<'a>(
+    argument: &str,
+    remaining: &mut impl Iterator<Item = &'a String>,
+) -> Result<Option<String>, String> {
+    let reference = match argument.strip_prefix("--base") {
+        Some("") => remaining.next().map(String::as_str),
+        Some(rest) => rest.strip_prefix('='),
+        None => return Ok(None),
+    };
+
+    match reference.filter(|reference| !reference.trim().is_empty()) {
+        Some(reference) => Ok(Some(reference.to_owned())),
+        None => Err("--base needs a git revision, such as origin/main.".to_owned()),
+    }
 }
 
 fn named_format<'a>(

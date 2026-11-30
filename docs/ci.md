@@ -39,11 +39,25 @@ where the token is read-only and anything posted through the API fails.
 | `version` | `latest` | The Godlint version to run, without a leading `v`. |
 | `paths` | the working directory | Paths to check. |
 | `working-directory` | `.` | Where to run, and so where `godlint.yaml` is read from. |
+| `base` | the pull request's base commit | The revision [change-scoped rules](rules.md#change-scoped-rules) compare with. |
 | `summary` | `true` | Write a per-rule count to the job summary. |
 
 **Pin `version`.** The default resolves to the latest release, which means a release can change what
 an open pull request is held to with no commit saying so. A pinned version makes that a reviewable
 change.
+
+`base` is what lets a rule judge a change rather than a tree: `git/accepted-adr-immutable` compares
+each accepted decision record with its text at the base. On a pull request the action takes the pull
+request's base commit and fetches it one commit deep, so the default shallow checkout is enough. A base
+it cannot fetch is skipped with a warning; a `base` the workflow sets is always passed, so a wrong one
+fails the run with status `2` rather than skipping the rule. On a push no base is given and those
+rules report nothing. A pinned Godlint older than `--base` is run without it, so moving `v1` does not
+break a workflow that pins an older binary. Outside the action, pass it yourself:
+
+```bash
+git fetch --no-tags --depth=1 origin main
+godlint check --base origin/main
+```
 
 `summary` exists because GitHub renders only so many annotations per run. When a first adoption
 produces hundreds of findings, the annotations show a sample and the job summary carries the count for
@@ -150,7 +164,9 @@ The commit-pinned `Swatinem/rust-cache` action is version 2.
 ### Godlint (`godlint.yml`)
 
 Godlint is built from this checkout rather than installed from a release, so the check is of the code
-in the pull request. `--format github` puts each finding on its own line in Files changed, which is
+in the pull request. A pull request fetches its base commit one deep and passes it as `--base`, so the
+change-scoped rules are dogfooded as well; a push passes `HEAD`, which has nothing to compare and so
+still proves the flag resolves. `--format github` puts each finding on its own line in Files changed, which is
 the same output the published action produces.
 
 ### Labeler (`labeler.yml`)
