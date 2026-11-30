@@ -63,4 +63,5 @@ fn a_go_test_beside_its_package_is_allowed() {
     let source = "package billing\n\nimport \"testing\"\n\nfunc TestTotal(t *testing.T) {}\n";
 
     assert!(!reported("src/billing/invoice_test.go", source));
+    assert!(!reported("src/billing/invoice.test.go", source));
 }

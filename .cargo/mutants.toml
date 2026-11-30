@@ -80,4 +80,9 @@ exclude_re = [
     # failed assertion, and whether that reads as a timeout depends on how fast the runner
     # is. Gating on it would be flaky rather than informative.
     "replace \\+= with \\*= in effective_line_count",
+    # For Go, `security/forbidden-dependency` matches the whole import path with `covers` and uses
+    # `go_package` only to drop an empty import, so the segment it returns is never read. Replacing
+    # a found segment with any other one cannot change a finding; returning `None` still can, and
+    # is not excluded.
+    "module_path.rs.*replace go_package -> Option<&str> with Some",
 ]
