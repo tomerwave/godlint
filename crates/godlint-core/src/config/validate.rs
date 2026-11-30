@@ -22,11 +22,13 @@ impl Config {
             Self::validate_forbidden_dependency_rule,
             Self::validate_filename_case_rule,
             Self::validate_branch_naming_rule,
+            Self::validate_accepted_adr_immutable_rule,
             Self::validate_no_production_log_rule,
             Self::validate_empty_function_rule,
             Self::validate_direct_environment_read_rule,
             Self::validate_no_test_helper_rule,
             Self::validate_unused_suppression_rule,
+            Self::validate_no_environment_literal_rule,
         ]
         .iter()
         .try_for_each(|check| check(self))
@@ -42,6 +44,20 @@ impl Config {
 
         if defeated {
             return Err(ConfigError::UnusedSuppressionDefeated);
+        }
+
+        Ok(())
+    }
+
+    fn validate_no_environment_literal_rule(&self) -> Result<(), ConfigError> {
+        let Some(rule) = &self.rules.no_environment_literal else {
+            return Ok(());
+        };
+
+        if any_blank(&rule.names) || any_blank(&rule.allow_in) {
+            return Err(ConfigError::BlankAllowIn {
+                rule: "architecture/no-environment-literal",
+            });
         }
 
         Ok(())
@@ -216,6 +232,23 @@ impl Config {
 
         if rule.types.is_empty() || any_blank(&rule.types) || any_blank(&rule.allow) {
             return Err(ConfigError::InvalidBranchNaming);
+        }
+
+        Ok(())
+    }
+
+    fn validate_accepted_adr_immutable_rule(&self) -> Result<(), ConfigError> {
+        let Some(rule) = &self.rules.accepted_adr_immutable else {
+            return Ok(());
+        };
+
+        let invalid = rule.directory.trim().is_empty()
+            || [&rule.accepted, &rule.superseded]
+                .iter()
+                .any(|statuses| statuses.is_empty() || any_blank(statuses));
+
+        if invalid {
+            return Err(ConfigError::InvalidAcceptedAdrImmutable);
         }
 
         Ok(())

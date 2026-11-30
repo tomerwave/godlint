@@ -150,6 +150,10 @@ pub enum Violation {
     DuplicateString {
         value: String,
     },
+    EnvironmentLiteral {
+        value: String,
+        name: String,
+    },
     RestrictedImport {
         module: String,
     },
@@ -175,6 +179,11 @@ pub enum Violation {
     },
     DependencyPolicy {
         message: String,
+    },
+    EditedAcceptedAdr,
+    RemovedAcceptedAdr,
+    AcceptedAdrStatus {
+        superseded: Vec<String>,
     },
 }
 
@@ -222,6 +231,13 @@ fn independent(formatter: &mut fmt::Formatter<'_>, set: &str, from: &str, to: &s
 
 fn environment(formatter: &mut fmt::Formatter<'_>, target: &str) -> fmt::Result {
     write!(formatter, "{target} {ENVIRONMENT_READ}")
+}
+
+fn environment_literal(formatter: &mut fmt::Formatter<'_>, value: &str, name: &str) -> fmt::Result {
+    write!(
+        formatter,
+        "\"{value}\" names the {name} environment; {ENVIRONMENT_LITERAL}"
+    )
 }
 
 fn helper(formatter: &mut fmt::Formatter<'_>, module: &str, segment: &str) -> fmt::Result {
@@ -306,6 +322,9 @@ impl fmt::Display for Violation {
             Self::FilenameCase { name, case } => filename_case(formatter, name, case),
             Self::InvalidBranchName { name, types } => branch_name(formatter, name, types),
             Self::DependencyPolicy { message } => formatter.write_str(message),
+            Self::EditedAcceptedAdr => formatter.write_str(EDITED_ACCEPTED_ADR),
+            Self::RemovedAcceptedAdr => formatter.write_str(REMOVED_ACCEPTED_ADR),
+            Self::AcceptedAdrStatus { superseded } => accepted_adr_status(formatter, superseded),
             Self::ForbiddenDependency { package } => forbidden(formatter, package),
             Self::CrossedBoundary { from, to } => crossed_boundary(formatter, from, to),
             Self::BrokeIndependence { set, from, to } => independent(formatter, set, from, to),
@@ -349,6 +368,7 @@ impl fmt::Display for Violation {
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
             Self::CommentedCode => formatter.write_str(COMMENTED_CODE),
             Self::DuplicateString { value } => write!(formatter, "\"{value}\" {DUPLICATE_STRING}"),
+            Self::EnvironmentLiteral { value, name } => environment_literal(formatter, value, name),
             Self::InsecureRandom { callee, secure } => insecure_random(formatter, callee, secure),
         }
     }
@@ -393,6 +413,18 @@ fn overprovisioned_secrets(formatter: &mut fmt::Formatter<'_>, setting: &str) ->
 
 fn filename_case(formatter: &mut fmt::Formatter<'_>, name: &str, case: &str) -> fmt::Result {
     write!(formatter, "{name} is not {case}; rename the file to match.")
+}
+
+fn accepted_adr_status(formatter: &mut fmt::Formatter<'_>, superseded: &[String]) -> fmt::Result {
+    write!(
+        formatter,
+        "This ADR was accepted on the base, so its status may only change to one starting with {}.",
+        superseded
+            .iter()
+            .map(|status| format!("\"{status}\""))
+            .collect::<Vec<_>>()
+            .join(" or ")
+    )
 }
 
 fn branch_name(formatter: &mut fmt::Formatter<'_>, name: &str, types: &[String]) -> fmt::Result {

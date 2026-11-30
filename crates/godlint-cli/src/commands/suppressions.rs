@@ -25,7 +25,7 @@ pub fn run(arguments: &[String]) -> Option<ExitCode> {
 }
 
 fn list(paths: &[String]) -> Result<ExitCode, String> {
-    let workspace = Workspace::prepare(paths)?;
+    let workspace = Workspace::prepare(paths, None)?;
     let report = workspace.scan()?;
     let suppressions = collect(&report.facts);
 

@@ -30,6 +30,7 @@ impl TemporaryDirectory {
         &self.path
     }
 
+    #[allow(dead_code)]
     pub fn write(&self, relative_path: &str, contents: &str) -> PathBuf {
         let path = self.path.join(relative_path);
 

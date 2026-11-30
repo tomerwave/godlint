@@ -5,7 +5,7 @@ use std::{
 
 use crate::{
     analyzers::manifest,
-    facts::DependencySpecFact,
+    facts::{BaseFileFact, DependencySpecFact},
     generated::Attributes,
     paths,
     source::{SourceRange, TextFile},
@@ -57,6 +57,7 @@ pub struct RepositoryFacts {
     version_drifts: Vec<VersionDriftFact>,
     secret_files: Vec<TextFile>,
     dependency_specs: Vec<DependencySpecFact>,
+    base_files: Vec<BaseFileFact>,
 }
 
 impl RepositoryFacts {
@@ -66,6 +67,7 @@ impl RepositoryFacts {
             version_drifts: Vec::new(),
             secret_files: Vec::new(),
             dependency_specs: Vec::new(),
+            base_files: Vec::new(),
         }
     }
 
@@ -100,6 +102,24 @@ impl RepositoryFacts {
         &self.dependency_specs
     }
 
+    pub fn with_base_files(mut self, base_files: Vec<BaseFileFact>) -> Self {
+        self.base_files = base_files;
+        self
+    }
+
+    pub fn base_files(&self) -> &[BaseFileFact] {
+        &self.base_files
+    }
+
+    pub fn read_base_files(root: &Path, base: Vec<TextFile>) -> Vec<BaseFileFact> {
+        base.into_iter()
+            .map(|file| {
+                let current = current_file(root, file.path());
+                BaseFileFact::new(file, current)
+            })
+            .collect()
+    }
+
     pub fn read_dependency_specs(root: &Path) -> Vec<DependencySpecFact> {
         let mut manifests = Vec::new();
         collect_package_manifests(root, &mut manifests);
@@ -128,6 +148,14 @@ impl RepositoryFacts {
         collect(root, root, &mut facts);
         facts
     }
+}
+
+fn current_file(root: &Path, relative: &Path) -> Option<TextFile> {
+    let path = root.join(relative);
+    if paths::contains_symlink(root, &path) {
+        return None;
+    }
+    read_text_file(root, &path)
 }
 
 fn collect_package_manifests(directory: &Path, manifests: &mut Vec<PathBuf>) {

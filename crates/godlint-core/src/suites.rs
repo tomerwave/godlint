@@ -1,23 +1,25 @@
 use std::num::NonZeroU32;
 
 use crate::config::{
-    AccountableSuppressionRule, AssertionRequiredRule, BotConditionsRule, BranchNamingRule,
-    CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
-    DependencyBoundaryRule, DirectEnvironmentReadRule, EmptyErrorHandlerRule, EmptyFunctionRule,
-    ExplicitTimerDelayRule, ExplicitWorkflowPermissionsRule, FilenameCaseRule,
-    ForbiddenDependencyRule, FunctionNestingRule, FunctionStatementsRule,
-    HardcodedContainerCredentialsRule, LineLimitRule, ModuleIndependenceRule, NoCommentsRule,
-    NoDynamicExecutionRule, NoEmptyTestRule, NoFocusedTestRule, NoInsecureRandomRule,
+    AcceptedAdrImmutableRule, AccountableSuppressionRule, AssertionRequiredRule, BotConditionsRule,
+    BranchNamingRule, CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
+    DependencyBoundaryRule, EmptyErrorHandlerRule, EmptyFunctionRule, ExplicitTimerDelayRule,
+    ExplicitWorkflowPermissionsRule, FilenameCaseRule, ForbiddenDependencyRule,
+    FunctionNestingRule, FunctionStatementsRule, HardcodedContainerCredentialsRule, LineLimitRule,
+    ModuleIndependenceRule, NoCommentsRule, NoEmptyTestRule, NoFocusedTestRule,
     NoInternalImportRule, NoMonolithicJobRule, NoNetworkInUnitTestRule, NoProductionLogRule,
-    NoRandomnessWithoutSeedRule, NoShellCommandRule, NoSilencedFailureRule, NoSkippedTestRule,
-    NoSleepInTestRule, NoTestHelperInProductionRule, NoWeakHashRule, NoWorkflowCommentsRule,
-    OverprovisionedSecretsRule, ParameterCountRule, PinThirdPartyActionsRule, RestrictedCallRule,
-    RestrictedImportRule, ReturnCountRule, Rules, SecretsInheritRule, Severity,
-    StaleActionRefsRule, TemplateInjectionRule, TodoRequiresReferenceRule, UnredactedSecretsRule,
+    NoRandomnessWithoutSeedRule, NoSilencedFailureRule, NoSkippedTestRule, NoSleepInTestRule,
+    NoTestHelperInProductionRule, NoWorkflowCommentsRule, OverprovisionedSecretsRule,
+    ParameterCountRule, PinThirdPartyActionsRule, RestrictedCallRule, RestrictedImportRule,
+    ReturnCountRule, Rules, SecretsInheritRule, Severity, StaleActionRefsRule,
+    TemplateInjectionRule, TodoRequiresReferenceRule, UnredactedSecretsRule,
     UntrustedGithubEnvRule, UnusedSuppressionRule, default_bots, default_branch_types,
-    default_configuration_paths, default_markers, default_reference_prefixes, default_test_helpers,
-    default_test_paths, default_trusted_owners,
+    default_markers, default_reference_prefixes, default_test_helpers, default_test_paths,
+    default_trusted_owners,
 };
+
+mod dangerous_apis;
+mod vocabulary;
 
 pub const RECOMMENDED: &str = "recommended@1";
 
@@ -54,6 +56,7 @@ fn recommended(rules: &mut Rules) {
     git_policy(rules);
     dependencies(rules);
     continuous_integration(rules);
+    vocabulary::project_vocabulary(rules);
 }
 
 fn dependencies(rules: &mut Rules) {
@@ -77,6 +80,9 @@ fn git_policy(rules: &mut Rules) {
         types: default_branch_types(),
         allow: Vec::new(),
     });
+    rules
+        .accepted_adr_immutable
+        .get_or_insert_with(|| AcceptedAdrImmutableRule::at(Severity::Error));
 }
 
 fn continuous_integration(rules: &mut Rules) {
@@ -335,7 +341,7 @@ fn policy(rules: &mut Rules) {
 
 fn security(rules: &mut Rules) {
     boundaries(rules);
-    dangerous_apis(rules);
+    dangerous_apis::enable(rules);
 }
 
 fn boundaries(rules: &mut Rules) {
@@ -401,43 +407,6 @@ fn import_boundaries(rules: &mut Rules) {
             only_in: Vec::new(),
             allow_in: Vec::new(),
             sets: Vec::new(),
-        });
-}
-
-fn dangerous_apis(rules: &mut Rules) {
-    let error = Severity::Error;
-
-    rules
-        .no_dynamic_execution
-        .get_or_insert(NoDynamicExecutionRule {
-            severity: error,
-            only_in: Vec::new(),
-            allow_in: Vec::new(),
-        });
-    rules.no_shell_command.get_or_insert(NoShellCommandRule {
-        severity: error,
-        only_in: Vec::new(),
-        allow_in: Vec::new(),
-    });
-    rules.no_opener_command.get_or_insert_with(strict);
-    rules
-        .no_insecure_random
-        .get_or_insert(NoInsecureRandomRule {
-            severity: error,
-            only_in: Vec::new(),
-            allow_in: Vec::new(),
-        });
-    rules.no_weak_hash.get_or_insert(NoWeakHashRule {
-        severity: error,
-        only_in: Vec::new(),
-        allow_in: Vec::new(),
-    });
-    rules
-        .direct_environment_read
-        .get_or_insert_with(|| DirectEnvironmentReadRule {
-            severity: error,
-            only_in: Vec::new(),
-            allow_in: default_configuration_paths(),
         });
 }
 

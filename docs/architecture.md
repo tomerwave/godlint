@@ -273,6 +273,27 @@ directive such as `/// <reference types="node" />`, which is a line comment and 
 documentation. Python documents with a docstring. Deciding this centrally would have
 exempted TypeScript directives from comment policy as though they were prose.
 
+### Base facts
+
+Every other rule judges a tree. A rule that judges a *change* needs the tree it changed from, and
+`BaseFileFact` is that: one file as it was at a base revision, paired with the same path in the
+working tree, or nothing when the path is gone. It is a repository fact, so it reaches a rule through
+`RepositoryFacts` like the branch does, and the rule never runs git.
+
+Git stays in the command line, as it does for the branch. `check --base <ref>` resolves the revision,
+lists only the directories `Config::base_directories` names — today the one
+`git/accepted-adr-immutable` is configured with — and reads each file with `git show`. Asking the
+configuration rather than reading the whole base tree keeps the cost proportional to what a rule
+will look at. Core then reads the current side from disk, so the path-safety rules apply to it as to
+any other file, and a symbolic link reads as absent.
+
+No base means no base facts, so a change-scoped rule is silent, not failing: a local run and a push
+build have no change to judge. A base that does not resolve is an error rather than an empty set,
+because silence there is indistinguishable from a passing guard. The CLI reads no environment
+variable for it. `GITHUB_BASE_REF` names a branch that a default shallow checkout does not have, so
+reading it implicitly would fail every existing pull request run; the action fetches the base and
+passes it instead.
+
 ## The language boundary
 
 Rules consume language-neutral facts, and the extractor that builds them is

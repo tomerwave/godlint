@@ -3,7 +3,9 @@ use std::collections::HashMap;
 use crate::{
     analyzers::SourceFacts,
     config::{Config, NoProductionLogRule, Severity},
-    rules::{Finding, Languages, Reporting, Rule, Violation, report, when_configured},
+    rules::{
+        Finding, Languages, Reporting, Rule, Violation, lexical::literals, report, when_configured,
+    },
     source::{Dialect, SourceRange},
 };
 
@@ -56,37 +58,4 @@ fn counts(literals: &[(SourceRange, String)]) -> HashMap<String, usize> {
 
 fn repeated(value: &str, counts: &HashMap<String, usize>) -> bool {
     value.len() >= 20 && counts.get(value).copied().unwrap_or_default() > 1
-}
-
-fn literals(source: &str) -> Vec<(SourceRange, String)> {
-    let mut result = Vec::new();
-    let mut index = 0;
-    while index < source.len() {
-        match literal_at(source, index) {
-            Some((range, value, next)) => {
-                result.push((range, value));
-                index = next;
-            }
-            None => index += 1,
-        }
-    }
-    result
-}
-
-fn literal_at(source: &str, start: usize) -> Option<(SourceRange, String, usize)> {
-    let quote = source.as_bytes()[start];
-    if !matches!(quote, b'\'' | b'"' | b'`') {
-        return None;
-    }
-    let mut index = start + 1;
-    while index < source.len() && source.as_bytes()[index] != quote {
-        index += 1 + usize::from(source.as_bytes()[index] == b'\\');
-    }
-    (index < source.len()).then(|| {
-        (
-            SourceRange::new(start, index + 1),
-            source[start + 1..index].to_owned(),
-            index + 1,
-        )
-    })
 }

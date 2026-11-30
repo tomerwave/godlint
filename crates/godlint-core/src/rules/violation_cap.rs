@@ -24,7 +24,8 @@ impl Violation {
             Self::SleepInTest { .. } | Self::UnseededRandom { .. } | Self::NetworkInUnitTest { .. } | Self::NetworkTimeoutMissing { .. } | Self::NoControlFlowInFinally | Self::RedundantCatchRethrow | Self::CommittedSecretFile | Self::CommentedCode | Self::DuplicateString { .. } => Severity::Error,
             Self::RestrictedImport { .. } | Self::CrossedBoundary { .. } | Self::BrokeIndependence { .. } => Severity::Error,
             Self::ForbiddenDependency { .. } | Self::FilenameCase { .. } | Self::InvalidBranchName { .. } => Severity::Error,
-            Self::DependencyPolicy { .. } => Severity::Error,
+            Self::DependencyPolicy { .. } | Self::EnvironmentLiteral { .. } => Severity::Error,
+            Self::EditedAcceptedAdr | Self::RemovedAcceptedAdr | Self::AcceptedAdrStatus { .. } => Severity::Error,
         }
     }
 }

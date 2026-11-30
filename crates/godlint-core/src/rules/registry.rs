@@ -1,13 +1,14 @@
 use crate::{
     config::{Config, Severity},
     rules::{
-        Languages, Rule, accountable_suppression::AccountableSuppression,
-        assertion_required::AssertionRequired, bot_conditions::BotConditions,
-        branch_naming::BranchNaming, cognitive_complexity::CognitiveComplexity,
-        condition_complexity::ConditionComplexity, decision_complexity::DecisionComplexity,
-        dependency_boundary::DependencyBoundary, direct_environment_read::DirectEnvironmentRead,
-        empty_error_handler::EmptyErrorHandler, empty_function::EmptyFunction,
-        exact_versions::ExactVersions, explicit_timer_delay::ExplicitTimerDelay,
+        Languages, Rule, accepted_adr_immutable::AcceptedAdrImmutable,
+        accountable_suppression::AccountableSuppression, assertion_required::AssertionRequired,
+        bot_conditions::BotConditions, branch_naming::BranchNaming,
+        cognitive_complexity::CognitiveComplexity, condition_complexity::ConditionComplexity,
+        decision_complexity::DecisionComplexity, dependency_boundary::DependencyBoundary,
+        direct_environment_read::DirectEnvironmentRead, empty_error_handler::EmptyErrorHandler,
+        empty_function::EmptyFunction, exact_versions::ExactVersions,
+        explicit_timer_delay::ExplicitTimerDelay,
         explicit_workflow_permissions::ExplicitWorkflowPermissions, file_size::FileSize,
         filename_case::FilenameCase, forbidden_dependency::ForbiddenDependency,
         frozen_lockfile_install::FrozenLockfileInstall, function_nesting::FunctionNesting,
@@ -18,16 +19,16 @@ use crate::{
         no_comments::NoComments, no_committed_secret_file::NoCommittedSecretFile,
         no_control_flow_in_finally::NoControlFlowInFinally, no_duplicate_string::NoDuplicateString,
         no_dynamic_execution::NoDynamicExecution, no_empty_test::NoEmptyTest,
-        no_focused_test::NoFocusedTest, no_inline_script::NoInlineScript,
-        no_insecure_random::NoInsecureRandom, no_internal_import::NoInternalImport,
-        no_monolithic_job::NoMonolithicJob, no_network_in_unit_test::NoNetworkInUnitTest,
-        no_opener_command::NoOpenerCommand, no_production_log::NoProductionLog,
-        no_randomness_without_seed::NoRandomnessWithoutSeed, no_shell_command::NoShellCommand,
-        no_silenced_failure::NoSilencedFailure, no_skipped_test::NoSkippedTest,
-        no_sleep_in_test::NoSleepInTest, no_test_helper_in_production::NoTestHelperInProduction,
-        no_weak_hash::NoWeakHash, no_workflow_comments::NoWorkflowComments,
-        overprovisioned_secrets::OverprovisionedSecrets, parameter_count::ParameterCount,
-        pin_third_party_actions::PinThirdPartyActions,
+        no_environment_literal::NoEnvironmentLiteral, no_focused_test::NoFocusedTest,
+        no_inline_script::NoInlineScript, no_insecure_random::NoInsecureRandom,
+        no_internal_import::NoInternalImport, no_monolithic_job::NoMonolithicJob,
+        no_network_in_unit_test::NoNetworkInUnitTest, no_opener_command::NoOpenerCommand,
+        no_production_log::NoProductionLog, no_randomness_without_seed::NoRandomnessWithoutSeed,
+        no_shell_command::NoShellCommand, no_silenced_failure::NoSilencedFailure,
+        no_skipped_test::NoSkippedTest, no_sleep_in_test::NoSleepInTest,
+        no_test_helper_in_production::NoTestHelperInProduction, no_weak_hash::NoWeakHash,
+        no_workflow_comments::NoWorkflowComments, overprovisioned_secrets::OverprovisionedSecrets,
+        parameter_count::ParameterCount, pin_third_party_actions::PinThirdPartyActions,
         pulumi_protect_stateful::PulumiProtectStateful,
         pulumi_unchecked_config::PulumiUncheckedConfig,
         redundant_catch_rethrow::RedundantCatchRethrow, restricted_call::RestrictedCall,
@@ -101,6 +102,7 @@ registrations! {
     NoCommittedSecretFile => no_committed_secret_file, true;
     NoCommentedCode => no_commented_code, true;
     NoDuplicateString => no_duplicate_string, true;
+    NoEnvironmentLiteral => no_environment_literal, true;
     RedundantCatchRethrow => redundant_catch_rethrow, true;
     NoInternalImport => no_internal_import, true;
     NoShellCommand => no_shell_command, true;
@@ -115,6 +117,7 @@ registrations! {
     ModuleIndependence => module_independence, true;
     FilenameCase => filename_case, true;
     BranchNaming => branch_naming, false;
+    AcceptedAdrImmutable => accepted_adr_immutable, false;
     LockfileVersionDrift => lockfile_version_drift, true;
     ExactVersions => exact_versions, true;
     ExplicitWorkflowPermissions => explicit_workflow_permissions, true;

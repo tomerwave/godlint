@@ -127,8 +127,8 @@ pattern, a `!` negative pattern, a pattern ending in `/` (which matches only dir
 interpreted and match literally. A symbolically linked `.gitattributes` is not read.
 
 Every source and workflow rule skips the file. The repository rules do not —
-`repository/no-committed-secret-file`, `dependencies/lockfile-version-drift` and `git/branch-naming`
-judge a file's name, a manifest or the branch rather than authored code, so a generated `.env` is
+`repository/no-committed-secret-file`, `dependencies/lockfile-version-drift`, `git/branch-naming` and
+`git/accepted-adr-immutable` judge a file's name, a manifest or the branch rather than authored code, so a generated `.env` is
 still a committed secret. `dependencies/exact-versions` is the exception: it judges what a manifest
 declares, which the generator rather than the repository decides, so it skips a `package.json` that
 `.gitattributes` marks `linguist-generated`. JSON allows no comment, so a header marker cannot apply. A marker or attribute is a claim anyone can write, so it is visible in
@@ -189,6 +189,21 @@ rules:
     severity: error
     types: [feat, fix, docs]
     allow: [dependabot/**]
+```
+
+`git/accepted-adr-immutable` compares records with a base revision, so it reports only when
+`godlint check` is given `--base <ref>`. It takes `directory` (default `docs/adr`), and `accepted`
+(default `[Accepted]`) and `superseded` (default `[Superseded by]`), lists of status prefixes matched
+without case. The directory must not be blank, and each list needs at least one entry and no blank
+one. [The rule reference](rules.md#change-scoped-rules) describes what it compares:
+
+```yaml
+rules:
+  git/accepted-adr-immutable:
+    severity: error
+    directory: architecture/decisions
+    accepted: [Accepted, Approved]
+    superseded: [Superseded by, Replaced by]
 ```
 
 **One rule takes only `severity`, and not `off`.** `policy/unused-suppression` reports the
@@ -274,6 +289,19 @@ Rules that name callees or modules — `architecture/restricted-call`,
 match the name exactly as it is spelled in the source. Read
 [what the call and import rules cannot see yet](rules.md#what-the-call-and-import-rules-cannot-see-yet)
 before relying on one; an alias escapes them, and a shadowing local binding is reported.
+
+`architecture/no-environment-literal` is in `recommended@1` but reports nothing until `names` lists the
+repository's environments, because which words name an environment is a property of the repository:
+
+```yaml
+rules:
+  architecture/no-environment-literal:
+    severity: error
+    names: [staging, production]
+    allow-in: [infra/**]
+```
+
+A blank entry in `names` or `allow-in` fails validation.
 
 `testing/no-network-in-unit-test` is off until configured for a different reason: it takes paths rather
 than names. `unit-paths` declares which directories hold unit tests, and the rule reports nothing until
