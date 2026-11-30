@@ -84,5 +84,6 @@ exclude_re = [
     # at zero, or times a step of one — and a zero-width step never moves it either. Both stop the scan from finishing rather
     # than change what it reports, which reads as a flaky timeout for the reason given above.
     "lexical.rs.*replace \\+= with \\*= in (scan|literal_at)",
+    # A zero-width step is the same non-termination by another route: the cursor never moves.
     "lexical.rs.*replace width_at -> usize with 0",
 ]

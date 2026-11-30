@@ -166,6 +166,10 @@ fn reports_at_the_literal() {
 
     assert_eq!(findings.len(), 1);
     assert_eq!((findings[0].line, findings[0].column), (2, 14));
+    assert_eq!(
+        (findings[0].range.start(), findings[0].range.end()),
+        (26, 35)
+    );
 }
 
 #[test]
