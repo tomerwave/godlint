@@ -321,6 +321,7 @@ semantic capability exists.
 | `testing/no-network-in-unit-test` | Shipped | High | Client catalogue scoped to calls inside a test, in a declared unit path | Refuse a unit test that reaches the network |
 | `testing/assertion-required` | Shipped | Medium | Assertion facts counted per test, capped at warning | Ask a test to state what it checks |
 | `testing/no-test-helper-in-production` | Shipped | High | Local import naming a test-tree segment, from a file that is not a test | Keep test scaffolding out of what ships |
+| `testing/no-test-in-source` | Shipped | High | Test file name or Rust `#[test]` under a `src` segment | Keep tests in a separate `tests/` folder |
 | `security/no-weak-hash` | Shipped | High | Direct callee match, plus a literal algorithm argument to a hash factory | Require a collision-resistant hash where collision resistance matters |
 | `reliability/explicit-timer-delay` | Shipped | High | Direct JavaScript/TypeScript timer calls with fewer than two arguments | Require an intentional delay value |
 | `logging/no-production-log` | Shipped | High | Direct logging callee match | Ban debug logging outside approved paths |

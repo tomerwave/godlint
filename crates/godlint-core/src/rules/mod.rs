@@ -66,6 +66,7 @@ pub mod no_silenced_failure;
 pub mod no_skipped_test;
 pub mod no_sleep_in_test;
 pub mod no_test_helper_in_production;
+pub mod no_test_in_source;
 pub mod no_weak_hash;
 pub mod no_workflow_comments;
 pub mod overprovisioned_secrets;
@@ -444,6 +445,7 @@ const EVALUATORS: &[Evaluator] = &[
     forbidden_dependency::evaluate,
     filename_case::evaluate,
     boolean_arguments::evaluate,
+    no_test_in_source::evaluate,
 ];
 
 pub fn evaluate(input: Evaluation<'_>, config: &Config, today: Date) -> Vec<Finding> {

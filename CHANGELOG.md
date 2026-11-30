@@ -25,6 +25,10 @@ speaks about.
 - `repository/no-shellcheck-disable` and `ci/no-shellcheck-disable` report a
   `# shellcheck disable=` comment in the same files; fix the script instead. Both run at `error` in
   `recommended@1`.
+- `testing/no-test-in-source` reports a test inside a `src/` folder: a `*.test.*`, `*.spec.*`,
+  `test_*.py` or `*_test.py` file, or a Rust `#[test]` such as one in a `#[cfg(test)] mod tests`.
+  Move it to `tests/`. Go is not judged, because `go test` needs tests beside the package. It runs at
+  `error` in `recommended@1`.
 
 ### Changed
 
@@ -39,6 +43,9 @@ speaks about.
 - Repository facts collect shell scripts and non-workflow YAML through the walk secret files already
   used, now shared. `SuppressionRule` moves to `rules/suppression_rule.rs` and the readability rules'
   suite entries to `suites/readability.rs`, keeping both parents under the file-size limit. Not
+  observable.
+- The unit tests inside `rules/dialect.rs`, `rules/module_path.rs` and
+  `rules/frozen_lockfile_install.rs` move to `crates/godlint-core/tests/` as behaviour tests. Not
   observable.
 - Call argument facts record whether an argument is a boolean literal, read in `analyzers/arguments.rs`,
   which keeps `analyzers/mod.rs` under the file-size limit. Not observable on its own.

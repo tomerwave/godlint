@@ -88,6 +88,7 @@ enforced there.
 | `testing/no-skipped-test` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `testing/no-sleep-in-test` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `testing/no-test-helper-in-production` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `testing/no-test-in-source` | ✓ | ✓ | ✓ | — | — | — |
 
 The `Workflow` and `Repository` columns are subjects rather than programming languages. A workflow has
 no functions or imports; repository facts have neither source nor workflow syntax. Every rule reads one
@@ -471,6 +472,21 @@ Rust is out of scope. It has no `catch`, and a discarded `Result` is `reliabilit
 | `testing/no-network-in-unit-test` | A test in a declared unit path calling an HTTP or socket client, so it is slow, dependent on a service being up, and unable to run offline |  |
 | `testing/assertion-required` | A test that asserts nothing, so it passes unless the code raises. Reported at warning, whatever severity is configured |  |
 | `testing/no-test-helper-in-production` | A production file importing its own test tree: a local import naming `tests`, `test`, `__tests__`, `__mocks__`, `fixtures`, `mocks` or `conftest`. `test-paths` says which files count as tests, `helpers` which segments name scaffolding |  |
+| `testing/no-test-in-source` | A test kept inside a `src/` folder: a `*.test.*`, `*.spec.*`, `test_*.py` or `*_test.py` file, or a Rust `#[test]` |  |
+
+`no-test-in-source` keeps `src/` for code that ships. A reader opening a source file should see the
+code, not a test module after it, and a test in `tests/` can only reach the public interface, so it
+pins behaviour rather than private helpers. Move the test to a sibling folder:
+
+```text
+src/billing/invoice.ts        ->  tests/billing/invoice.test.ts
+src/parser.rs  #[cfg(test)]   ->  tests/parser.rs
+```
+
+The source folder is any path segment named `src`. TypeScript, JavaScript and Python are judged by
+file name; Rust by a `#[test]` function, which is what a `#[cfg(test)] mod tests` contains, and the
+finding points at the first one. Go is absent: `go test` requires a `_test.go` file beside the
+package it tests, so co-located tests are the language's rule rather than a choice.
 
 `no-empty-test` reads the test's own body rather than any function inside it, so a test that registers
 an empty callback is not empty itself. A test with no body to read at all, such as `it.todo('later')`,

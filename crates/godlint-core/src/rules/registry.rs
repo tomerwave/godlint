@@ -26,9 +26,9 @@ use crate::{
         no_shell_command::NoShellCommand, no_shellcheck_disable::NoShellcheckDisable,
         no_silenced_failure::NoSilencedFailure, no_skipped_test::NoSkippedTest,
         no_sleep_in_test::NoSleepInTest, no_test_helper_in_production::NoTestHelperInProduction,
-        no_weak_hash::NoWeakHash, no_workflow_comments::NoWorkflowComments,
-        overprovisioned_secrets::OverprovisionedSecrets, parameter_count::ParameterCount,
-        pin_third_party_actions::PinThirdPartyActions,
+        no_test_in_source::NoTestInSource, no_weak_hash::NoWeakHash,
+        no_workflow_comments::NoWorkflowComments, overprovisioned_secrets::OverprovisionedSecrets,
+        parameter_count::ParameterCount, pin_third_party_actions::PinThirdPartyActions,
         pulumi_protect_stateful::PulumiProtectStateful,
         pulumi_unchecked_config::PulumiUncheckedConfig,
         redundant_catch_rethrow::RedundantCatchRethrow, restricted_call::RestrictedCall,
@@ -140,6 +140,7 @@ registrations! {
     WorkflowLineLength => workflow_line_length, true;
     WorkflowNoShellcheckDisable => workflow_no_shellcheck_disable, true;
     LineLength => line_length, true;
+    NoTestInSource => no_test_in_source, true;
     NoShellcheckDisable => no_shellcheck_disable, true;
 }
 

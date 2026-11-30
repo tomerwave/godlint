@@ -121,6 +121,8 @@ fixture_tests! {
     no_monolithic_job_clean => "no-monolithic-job-clean",
     no_shell_command => "no-shell-command",
     no_shellcheck_disable => "no-shellcheck-disable",
+    no_test_in_source => "no-test-in-source",
+    no_test_in_source_clean => "no-test-in-source-clean",
     no_shellcheck_disable_clean => "no-shellcheck-disable-clean",
     no_skipped_test => "no-skipped-test",
     no_test_helper_in_production => "no-test-helper-in-production",

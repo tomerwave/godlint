@@ -144,6 +144,7 @@ pub enum Violation {
     RedundantCatchRethrow,
     CommittedSecretFile,
     ShellcheckDisabled,
+    TestInSource,
     LongLine {
         length: usize,
     },
@@ -355,6 +356,7 @@ impl fmt::Display for Violation {
             Self::RedundantCatchRethrow => formatter.write_str(REDUNDANT_CATCH_RETHROW),
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
             Self::ShellcheckDisabled => formatter.write_str(SHELLCHECK_DISABLED),
+            Self::TestInSource => formatter.write_str(TEST_IN_SOURCE),
             Self::LongLine { length } => write!(formatter, "Line has {length} characters {LONG_LINE}"),
             Self::BooleanArguments { callee, count } => write!(formatter, "{callee} gets {count} {BOOLEAN_ARGUMENTS}"),
             Self::ComplexWorkflowCondition { expression } => write!(formatter, "\"{expression}\" {COMPLEX_WORKFLOW_CONDITION}"),

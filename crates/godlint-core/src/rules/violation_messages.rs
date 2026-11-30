@@ -39,6 +39,10 @@ pub(super) const SHELLCHECK_DISABLED: &str = concat!(
     "variable or reading words into an array with read -ra."
 );
 pub(super) const LONG_LINE: &str = "(max 100); break it up, or name a part of it in a variable.";
+pub(super) const TEST_IN_SOURCE: &str = concat!(
+    "This test lives inside a src/ folder; move it to a tests/ folder so source holds only ",
+    "shipped code and the test exercises the public interface."
+);
 pub(super) const COMMENTED_CODE: &str =
     "This comment appears to be disabled source code; delete it or restore it as executable code.";
 pub(super) const DUPLICATE_STRING: &str =

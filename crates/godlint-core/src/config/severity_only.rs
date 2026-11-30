@@ -6,6 +6,8 @@ pub type LineLengthRule = NoProductionLogRule;
 
 pub type NoShellcheckDisableRule = NoProductionLogRule;
 
+pub type NoTestInSourceRule = NoProductionLogRule;
+
 pub type NetworkTimeoutRequiredRule = NoProductionLogRule;
 
 pub type PulumiProtectStatefulRule = NoProductionLogRule;

@@ -209,3 +209,6 @@ mod no_shellcheck_disable;
 
 #[path = "rules/workflow_no_shellcheck_disable.rs"]
 mod workflow_no_shellcheck_disable;
+
+#[path = "rules/no_test_in_source.rs"]
+mod no_test_in_source;

@@ -50,6 +50,8 @@ pub struct Rules {
     pub function_nesting: Option<FunctionNestingRule>,
     #[serde(rename = "maintainability/file-size")]
     pub file_size: Option<LineLimitRule>,
+    #[serde(rename = "testing/no-test-in-source")]
+    pub no_test_in_source: Option<NoTestInSourceRule>,
     #[serde(rename = "maintainability/boolean-arguments")]
     pub boolean_arguments: Option<BooleanArgumentsRule>,
     #[serde(rename = "maintainability/empty-function")]
