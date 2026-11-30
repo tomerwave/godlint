@@ -1,6 +1,6 @@
 # Rule reference
 
-Sixty-three rules are implemented. Every one has an identifier of the form `family/name`, which is
+Sixty-four rules are implemented. Every one has an identifier of the form `family/name`, which is
 what a configuration entry and a suppression directive both name. [The rule roadmap](rule-roadmap.md)
 records the families still to come, and the reasoning behind each threshold `recommended@1` sets.
 [Language support](#language-support) records which languages each rule covers.
@@ -22,6 +22,7 @@ enforced there.
 | `architecture/dependency-boundary` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/filename-case` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/module-independence` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `architecture/no-environment-literal` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/no-internal-import` | ✓ | ✓ | — | — | — | — |
 | `architecture/restricted-call` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
@@ -687,6 +688,7 @@ to the generator. `allow-in` and `only-in` take the manifest's path.
 | `architecture/dependency-boundary` | A dependency that runs against the declared layer order |  |
 | `architecture/module-independence` | A dependency between modules declared independent of each other |  |
 | `architecture/filename-case` | A file name that does not follow the convention for its extension or scope |  |
+| `architecture/no-environment-literal` | A string literal naming a deployment environment from `names`, such as `"api.staging.example.com"`: one build is given one environment through configuration, so code holds no table of per-environment hosts or keys. Silent until `names` is set; `allow-in` exempts the configuration module that does the mapping |  |
 
 `no-internal-import` reads the import path and nothing else, which is honest but has consequences. A
 marker only counts *after* the first segment, so `src/utils` — a path alias to this project's own code —
@@ -745,6 +747,23 @@ architecture/module-independence:
 Three things are deliberately not violations: a member importing its own internals, a file outside the
 set importing a member, and a member importing anything the set does not name. The set constrains its
 members' dependencies on each other, not everyone else's.
+
+`no-environment-literal` reports a literal whose whole value is a configured name, or that carries one as
+a segment bounded by the literal's edges or by `.`, `-`, `_`, `/` or `:` — so `"staging"`,
+`"api.staging.example.com"`, `"monada-production"` and `"jobs:staging"` are reported, while
+`"not for production use"` and `"preproduction"` are not. Matching ignores ASCII case. Comments and
+Python docstrings are not read, and neither is an identifier: an unquoted key such as
+`{ staging: … }` is silent, while `{ "staging": … }` is reported. The reading is lexical rather than
+parsed, so a single-quoted literal ends at its line — which keeps a Rust lifetime from swallowing the
+literal after it.
+
+The false positive to design for is a comparison against the environment's name:
+`process.env.NODE_ENV === "production"` is reported. It is reported deliberately — branching on which
+environment a build is in is the same decision as a table keyed by it, and a lexical rule cannot tell
+the two apart without guessing. A repository whose framework requires the check keeps it in one module
+and names that module in `allow-in`, such as `allow-in: ["**/config.ts"]`, or suppresses the line with
+a reason. `"production-ready"` and `"PRODUCTION_URL"` are reported for the same reason: they carry the
+name as a segment.
 
 `filename-case` expects `PascalCase` for `.tsx` and `.jsx`, `kebab-case` for other JavaScript and
 TypeScript, and `snake_case` for Rust and Python. A framework route filename beginning with `[name]`,

@@ -463,3 +463,40 @@ fn refuses_to_scope_the_rule_that_reports_dead_suppressions() {
         );
     }
 }
+
+#[test]
+fn rejects_a_blank_environment_name() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/no-environment-literal:\n    severity: error\n    names: [staging, ' ']\n",
+    );
+
+    assert!(matches!(
+        result,
+        Err(ConfigError::BlankAllowIn {
+            rule: "architecture/no-environment-literal"
+        })
+    ));
+}
+
+#[test]
+fn rejects_a_blank_environment_literal_allow_in_path() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/no-environment-literal:\n    severity: error\n    names: [staging]\n    allow-in: ['']\n",
+    );
+
+    assert!(matches!(
+        result,
+        Err(ConfigError::BlankAllowIn {
+            rule: "architecture/no-environment-literal"
+        })
+    ));
+}
+
+#[test]
+fn accepts_environment_names() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/no-environment-literal:\n    severity: error\n    names: [staging]\n    allow-in: [infra/**]\n",
+    );
+
+    assert!(result.is_ok());
+}

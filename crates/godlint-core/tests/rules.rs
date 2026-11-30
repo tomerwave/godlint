@@ -54,6 +54,9 @@ mod no_commented_code;
 #[path = "rules/no_duplicate_string.rs"]
 mod no_duplicate_string;
 
+#[path = "rules/no_environment_literal.rs"]
+mod no_environment_literal;
+
 #[path = "rules/filename_case.rs"]
 mod filename_case;
 

@@ -31,6 +31,9 @@ pub(super) const COMMENTED_CODE: &str =
 pub(super) const DUPLICATE_STRING: &str =
     "is repeated in this file; give the shared value a named constant.";
 
+pub(super) const ENVIRONMENT_LITERAL: &str =
+    "give each build its own environment through configuration instead.";
+
 pub(super) const UNUSED_SUPPRESSION: &str =
     "Suppression silences nothing; remove it, or restore the rule it names to this path.";
 

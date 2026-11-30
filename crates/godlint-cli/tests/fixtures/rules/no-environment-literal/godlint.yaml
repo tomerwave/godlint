@@ -1,0 +1,8 @@
+version: 1
+
+rules:
+  architecture/no-environment-literal:
+    severity: error
+    names: [staging, production]
+    allow-in:
+      - infra/**

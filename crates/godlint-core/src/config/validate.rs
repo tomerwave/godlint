@@ -27,6 +27,7 @@ impl Config {
             Self::validate_direct_environment_read_rule,
             Self::validate_no_test_helper_rule,
             Self::validate_unused_suppression_rule,
+            Self::validate_no_environment_literal_rule,
         ]
         .iter()
         .try_for_each(|check| check(self))
@@ -42,6 +43,20 @@ impl Config {
 
         if defeated {
             return Err(ConfigError::UnusedSuppressionDefeated);
+        }
+
+        Ok(())
+    }
+
+    fn validate_no_environment_literal_rule(&self) -> Result<(), ConfigError> {
+        let Some(rule) = &self.rules.no_environment_literal else {
+            return Ok(());
+        };
+
+        if any_blank(&rule.names) || any_blank(&rule.allow_in) {
+            return Err(ConfigError::BlankAllowIn {
+                rule: "architecture/no-environment-literal",
+            });
         }
 
         Ok(())

@@ -7,6 +7,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [Unreleased]
+
+### Added
+
+- `architecture/no-environment-literal` reports a string literal naming a deployment environment
+  listed in `names`: the whole literal, or a segment bounded by `.`, `-`, `_`, `/` or `:`, ignoring
+  ASCII case — `"api.staging.example.com"`, `"monada-production"`. Prose such as
+  `"not for production use"` and comments are silent, and `NODE_ENV === "production"` is reported.
+  `allow-in` exempts the configuration module that maps environments. It runs at `error` in
+  `recommended@1` with no names, so it is silent until configured.
+
+### Internal
+
+- `maintainability/no-duplicate-string`'s string-literal scanner moves to a shared module, unchanged.
+  Not observable.
+
 ## [0.13.0] - 2026-11-28
 
 ### Added

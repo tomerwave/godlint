@@ -275,6 +275,19 @@ match the name exactly as it is spelled in the source. Read
 [what the call and import rules cannot see yet](rules.md#what-the-call-and-import-rules-cannot-see-yet)
 before relying on one; an alias escapes them, and a shadowing local binding is reported.
 
+`architecture/no-environment-literal` is in `recommended@1` but reports nothing until `names` lists the
+repository's environments, because which words name an environment is a property of the repository:
+
+```yaml
+rules:
+  architecture/no-environment-literal:
+    severity: error
+    names: [staging, production]
+    allow-in: [infra/**]
+```
+
+A blank entry in `names` or `allow-in` fails validation.
+
 `testing/no-network-in-unit-test` is off until configured for a different reason: it takes paths rather
 than names. `unit-paths` declares which directories hold unit tests, and the rule reports nothing until
 it is set, because whether a test is a unit test is a property of the repository. `allow-in` then carves

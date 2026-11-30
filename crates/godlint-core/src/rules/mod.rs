@@ -36,6 +36,7 @@ pub mod function_size;
 pub mod function_statements;
 pub mod hardcoded_container_credentials;
 pub mod languages;
+mod lexical;
 mod line_count;
 pub mod lockfile_version_drift;
 mod metric;
@@ -49,6 +50,7 @@ pub mod no_control_flow_in_finally;
 pub mod no_duplicate_string;
 pub mod no_dynamic_execution;
 pub mod no_empty_test;
+pub mod no_environment_literal;
 pub mod no_focused_test;
 pub mod no_inline_script;
 pub mod no_insecure_random;
@@ -446,6 +448,7 @@ const EVALUATORS: &[Evaluator] = &[
     redundant_catch_rethrow::evaluate,
     no_commented_code::evaluate,
     no_duplicate_string::evaluate,
+    no_environment_literal::evaluate,
     no_production_log::evaluate,
     no_randomness_without_seed::evaluate,
     no_shell_command::evaluate,

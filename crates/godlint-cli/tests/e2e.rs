@@ -94,6 +94,8 @@ fixture_tests! {
     no_commented_code_clean => "no-commented-code-clean",
     no_duplicate_string => "no-duplicate-string",
     no_duplicate_string_clean => "no-duplicate-string-clean",
+    no_environment_literal => "no-environment-literal",
+    no_environment_literal_clean => "no-environment-literal-clean",
     direct_environment_read => "direct-environment-read",
     direct_environment_read_clean => "direct-environment-read-clean",
     explicit_timer_delay => "explicit-timer-delay",

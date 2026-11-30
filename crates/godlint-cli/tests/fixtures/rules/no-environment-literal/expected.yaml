@@ -1,0 +1,19 @@
+exit-code: 1
+
+stdout: |
+  example.go:3:21: error[architecture/no-environment-literal] "staging.example.com" names the staging environment; give each build its own environment through configuration instead.
+  example.go:4:24: error[architecture/no-environment-literal] "/srv/production" names the production environment; give each build its own environment through configuration instead.
+  example.py:1:10: error[architecture/no-environment-literal] "staging" names the staging environment; give each build its own environment through configuration instead.
+  example.py:1:21: error[architecture/no-environment-literal] "db.staging.internal" names the staging environment; give each build its own environment through configuration instead.
+  example.py:2:15: error[architecture/no-environment-literal] "PRODUCTION" names the production environment; give each build its own environment through configuration instead.
+  example.py:8:12: error[architecture/no-environment-literal] "staging-ready" names the staging environment; give each build its own environment through configuration instead.
+  example.rs:3:9: error[architecture/no-environment-literal] "api.staging.example.com" names the staging environment; give each build its own environment through configuration instead.
+  example.rs:15:26: error[architecture/no-environment-literal] "eu-production" names the production environment; give each build its own environment through configuration instead.
+  example.ts:2:12: error[architecture/no-environment-literal] "api.staging.example.com" names the staging environment; give each build its own environment through configuration instead.
+  example.ts:3:15: error[architecture/no-environment-literal] "https://api.example.com/production/v1" names the production environment; give each build its own environment through configuration instead.
+  example.ts:5:15: error[architecture/no-environment-literal] "monada-Production" names the production environment; give each build its own environment through configuration instead.
+  example.ts:6:41: error[architecture/no-environment-literal] "production" names the production environment; give each build its own environment through configuration instead.
+  example.ts:7:15: error[architecture/no-environment-literal] "jobs:staging" names the staging environment; give each build its own environment through configuration instead.
+  example.ts:8:16: error[architecture/no-environment-literal] "uploads_staging" names the staging environment; give each build its own environment through configuration instead.
+
+stderr: ""
