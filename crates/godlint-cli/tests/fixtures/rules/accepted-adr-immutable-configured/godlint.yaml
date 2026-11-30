@@ -1,0 +1,7 @@
+version: 1
+rules:
+  git/accepted-adr-immutable:
+    severity: error
+    directory: decisions
+    accepted: [Approved]
+    superseded: [Replaced by]

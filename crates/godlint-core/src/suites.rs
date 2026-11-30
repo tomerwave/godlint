@@ -1,8 +1,8 @@
 use std::num::NonZeroU32;
 
 use crate::config::{
-    AccountableSuppressionRule, AssertionRequiredRule, BotConditionsRule, BranchNamingRule,
-    CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
+    AcceptedAdrImmutableRule, AccountableSuppressionRule, AssertionRequiredRule, BotConditionsRule,
+    BranchNamingRule, CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
     DependencyBoundaryRule, DirectEnvironmentReadRule, EmptyErrorHandlerRule, EmptyFunctionRule,
     ExplicitTimerDelayRule, ExplicitWorkflowPermissionsRule, FilenameCaseRule,
     ForbiddenDependencyRule, FunctionNestingRule, FunctionStatementsRule,
@@ -20,6 +20,7 @@ use crate::config::{
 };
 
 mod readability;
+mod vocabulary;
 
 pub const RECOMMENDED: &str = "recommended@1";
 
@@ -57,6 +58,7 @@ fn recommended(rules: &mut Rules) {
     dependencies(rules);
     continuous_integration(rules);
     readability::enable(rules);
+    vocabulary::project_vocabulary(rules);
 }
 
 fn dependencies(rules: &mut Rules) {
@@ -80,6 +82,9 @@ fn git_policy(rules: &mut Rules) {
         types: default_branch_types(),
         allow: Vec::new(),
     });
+    rules
+        .accepted_adr_immutable
+        .get_or_insert_with(|| AcceptedAdrImmutableRule::at(Severity::Error));
 }
 
 fn continuous_integration(rules: &mut Rules) {

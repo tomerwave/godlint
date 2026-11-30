@@ -25,6 +25,8 @@ impl Violation {
             Self::ForbiddenDependency { .. } | Self::FilenameCase { .. } | Self::InvalidBranchName { .. } => Severity::Error,
             Self::DependencyPolicy { .. } | Self::ComplexWorkflowCondition { .. } | Self::BooleanArguments { .. } => Severity::Error,
             Self::ShellcheckDisabled | Self::LongLine { .. } | Self::TestInSource => Severity::Error,
+            Self::EnvironmentLiteral { .. } => Severity::Error,
+            Self::EditedAcceptedAdr | Self::RemovedAcceptedAdr | Self::AcceptedAdrStatus { .. } => Severity::Error,
         }
     }
 }

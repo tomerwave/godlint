@@ -4,14 +4,18 @@ use serde::{Deserialize, de::IgnoredAny};
 
 use crate::{glob, suites};
 
+mod adr;
 mod error;
 mod rules;
 mod severity_only;
 mod validate;
+mod vocabulary;
 
+pub use adr::*;
 pub use error::ConfigError;
 pub use rules::*;
 pub use severity_only::*;
+pub use vocabulary::*;
 
 pub const DEFAULT_EXCLUDES: [&str; 12] = [
     ".git",
@@ -132,6 +136,8 @@ pub struct Rules {
     pub no_insecure_random: Option<NoInsecureRandomRule>,
     #[serde(rename = "logging/no-production-log")]
     pub no_production_log: Option<NoProductionLogRule>,
+    #[serde(rename = "architecture/no-environment-literal")]
+    pub no_environment_literal: Option<NoEnvironmentLiteralRule>,
     #[serde(rename = "architecture/restricted-import")]
     pub restricted_import: Option<RestrictedImportRule>,
     #[serde(rename = "architecture/dependency-boundary")]
@@ -144,6 +150,8 @@ pub struct Rules {
     pub filename_case: Option<FilenameCaseRule>,
     #[serde(rename = "git/branch-naming")]
     pub branch_naming: Option<BranchNamingRule>,
+    #[serde(rename = "git/accepted-adr-immutable")]
+    pub accepted_adr_immutable: Option<AcceptedAdrImmutableRule>,
     #[serde(rename = "dependencies/lockfile-version-drift")]
     pub lockfile_version_drift: Option<LockfileVersionDriftRule>,
     #[serde(rename = "dependencies/exact-versions")]
@@ -262,6 +270,15 @@ impl Config {
 
                 excludes
             })
+    }
+
+    pub fn base_directories(&self) -> Vec<String> {
+        self.rules
+            .accepted_adr_immutable
+            .iter()
+            .filter(|rule| rule.severity != Severity::Off)
+            .map(|rule| rule.directory.trim_end_matches('/').to_owned())
+            .collect()
     }
 
     fn expand_suites(&mut self) -> Result<(), ConfigError> {

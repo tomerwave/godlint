@@ -25,6 +25,14 @@ pub(super) const NETWORK_TIMEOUT: &str =
 pub(super) const NO_CONTROL_FLOW_IN_FINALLY: &str = "A finally block contains escaping control flow; return, break, and continue can suppress errors or skip cleanup.";
 pub(super) const REDUNDANT_CATCH_RETHROW: &str =
     "This handler only rethrows the caught error; remove it or add useful handling or context.";
+pub(super) const EDITED_ACCEPTED_ADR: &str = concat!(
+    "This ADR was accepted on the base, so its text cannot change; record the new decision in a ",
+    "new ADR that supersedes it."
+);
+pub(super) const REMOVED_ACCEPTED_ADR: &str = concat!(
+    "This ADR was accepted on the base and cannot be deleted or renamed; mark it superseded by ",
+    "the ADR that replaces it instead."
+);
 pub(super) const COMMITTED_SECRET_FILE: &str = "This filename commonly contains credentials or private keys; keep it out of version control and provide a safe example instead.";
 pub(super) const COMPLEX_WORKFLOW_CONDITION: &str = concat!(
     "decides too much inside an if: (fromJSON or more than two && and || operators); ",
@@ -47,6 +55,9 @@ pub(super) const COMMENTED_CODE: &str =
     "This comment appears to be disabled source code; delete it or restore it as executable code.";
 pub(super) const DUPLICATE_STRING: &str =
     "is repeated in this file; give the shared value a named constant.";
+
+pub(super) const ENVIRONMENT_LITERAL: &str =
+    "give each build its own environment through configuration instead.";
 
 pub(super) const UNUSED_SUPPRESSION: &str =
     "Suppression silences nothing; remove it, or restore the rule it names to this path.";

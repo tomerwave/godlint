@@ -1,6 +1,6 @@
 # Rule reference
 
-Sixty-three rules are implemented. Every one has an identifier of the form `family/name`, which is
+Sixty-four rules are implemented. Every one has an identifier of the form `family/name`, which is
 what a configuration entry and a suppression directive both name. [The rule roadmap](rule-roadmap.md)
 records the families still to come, and the reasoning behind each threshold `recommended@1` sets.
 [Language support](#language-support) records which languages each rule covers.
@@ -22,6 +22,7 @@ enforced there.
 | `architecture/dependency-boundary` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/filename-case` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/module-independence` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `architecture/no-environment-literal` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/no-internal-import` | ✓ | ✓ | — | — | — | — |
 | `architecture/restricted-call` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
@@ -43,6 +44,7 @@ enforced there.
 | `ci/template-injection` | — | — | — | — | ✓ | — |
 | `ci/unredacted-secrets` | — | — | — | — | ✓ | — |
 | `ci/untrusted-github-env` | — | — | — | — | ✓ | — |
+| `git/accepted-adr-immutable` | — | — | — | — | — | ✓ |
 | `git/branch-naming` | — | — | — | — | — | ✓ |
 | `infra/pulumi-protect-stateful` | ✓ | · | — | · | — | — |
 | `infra/pulumi-unchecked-config` | ✓ | · | — | — | — | — |
@@ -741,6 +743,7 @@ to the generator. `allow-in` and `only-in` take the manifest's path.
 | `architecture/dependency-boundary` | A dependency that runs against the declared layer order |  |
 | `architecture/module-independence` | A dependency between modules declared independent of each other |  |
 | `architecture/filename-case` | A file name that does not follow the convention for its extension or scope |  |
+| `architecture/no-environment-literal` | A string literal naming a deployment environment from `names`, such as `"api.staging.example.com"`: one build is given one environment through configuration, so code holds no table of per-environment hosts or keys. Silent until `names` is set; `allow-in` exempts the configuration module that does the mapping |  |
 
 `no-internal-import` reads the import path and nothing else, which is honest but has consequences. A
 marker only counts *after* the first segment, so `src/utils` — a path alias to this project's own code —
@@ -800,6 +803,23 @@ Three things are deliberately not violations: a member importing its own interna
 set importing a member, and a member importing anything the set does not name. The set constrains its
 members' dependencies on each other, not everyone else's.
 
+`no-environment-literal` reports a literal whose whole value is a configured name, or that carries one as
+a segment bounded by the literal's edges or by `.`, `-`, `_`, `/` or `:` — so `"staging"`,
+`"api.staging.example.com"`, `"monada-production"` and `"jobs:staging"` are reported, while
+`"not for production use"` and `"preproduction"` are not. Matching ignores ASCII case. Comments and
+Python docstrings are not read, and neither is an identifier: an unquoted key such as
+`{ staging: … }` is silent, while `{ "staging": … }` is reported. The reading is lexical rather than
+parsed, so a single-quoted literal ends at its line — which keeps a Rust lifetime from swallowing the
+literal after it.
+
+The false positive to design for is a comparison against the environment's name:
+`process.env.NODE_ENV === "production"` is reported. It is reported deliberately — branching on which
+environment a build is in is the same decision as a table keyed by it, and a lexical rule cannot tell
+the two apart without guessing. A repository whose framework requires the check keeps it in one module
+and names that module in `allow-in`, such as `allow-in: ["**/config.ts"]`, or suppresses the line with
+a reason. `"production-ready"` and `"PRODUCTION_URL"` are reported for the same reason: they carry the
+name as a segment.
+
 `filename-case` expects `PascalCase` for `.tsx` and `.jsx`, `kebab-case` for other JavaScript and
 TypeScript, and `snake_case` for Rust and Python. A framework route filename beginning with `[name]`,
 `[...name]` or `[[...name]]` is exempt, because Astro and Next.js require those dynamic-route segments
@@ -844,6 +864,7 @@ godlint check "${paths[@]}"
 
 | Rule | What it reports |
 | --- | --- |
+| `git/accepted-adr-immutable` | An architecture decision record accepted on the base revision that the change edits, deletes, renames, or moves to a status other than superseded |  |
 | `git/branch-naming` | A branch that lacks an allowed type and lowercase description |  |
 
 `git/branch-naming` uses `GITHUB_HEAD_REF` for pull requests and otherwise asks the current repository
@@ -855,6 +876,48 @@ always checked, so a pull request opened from a fork's `main` is still reported.
 `release`; a description must start lowercase or numeric and may contain lowercase letters, numbers,
 periods, underscores, hyphens and further slashes. `types` replaces that list, while `allow` accepts
 glob patterns for automation branches such as `dependabot/**`.
+
+### Change-scoped rules
+
+`git/accepted-adr-immutable` judges a change rather than a tree, so it needs a base revision:
+`godlint check --base <ref>`. Without `--base` it reports nothing, silently; the
+[GitHub Action](ci.md#the-github-action) passes the pull request's base on its own. A `--base` that
+names no commit is an error, exit `2`, whether or not a rule needs it, because a guard that skipped
+on a typo would look exactly like a guard that passed.
+
+For each record under `directory` (`docs/adr` by default) that is accepted at the base, the rule
+compares the base text with the working tree:
+
+| Change | Reported at |
+| --- | --- |
+| Any line other than a status line differs | The first line that differs |
+| The file is gone — deleted or renamed | Line 1 of the base path |
+| A status line names anything but an `accepted` or `superseded` status | That status line, or line 1 when none is left |
+
+So the one change an accepted record admits is its status becoming `Superseded by …`. A record
+is a Markdown file whose name starts with a digit, such as `0001-use-rust.md`, anywhere below the
+directory; `README.md` and `template.md` are not judged. A record whose status at the base is
+anything else — `Proposed`, say — may change freely.
+
+A status line is a line `Status: <value>`, matched without case and allowing list markers and bold,
+so Nygard's `Status: Accepted`, MADR 2's `* Status: accepted`, `**Status:** Accepted` and MADR 3's
+`status: accepted` front matter all count. The first status line decides whether the record was
+accepted. Nygard's other spelling, a `## Status` heading over a paragraph, is not read yet. Line
+endings and a trailing newline are not edits. `accepted` and `superseded` are lists of prefixes:
+
+```yaml
+rules:
+  git/accepted-adr-immutable:
+    severity: error
+    directory: docs/adr
+    accepted: [Accepted]
+    superseded: [Superseded by]
+```
+
+The comparison is with the working tree, so on a pull request it is only as accurate as the checkout:
+the action compares the merge commit `actions/checkout` produces with the base it was merged onto. It
+cannot be suppressed inline, because Markdown carries no suppression; `allow-in` names an exempt
+record.
 
 ## What a function means
 

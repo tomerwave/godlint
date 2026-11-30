@@ -53,6 +53,7 @@ pub enum ConfigError {
         pattern: String,
     },
     InvalidBranchNaming,
+    InvalidAcceptedAdrImmutable,
 }
 
 const UNUSED_SUPPRESSION_ALWAYS_ON: &str = "policy/unused-suppression cannot switch itself off: \
@@ -84,6 +85,12 @@ const SCOPE_NAMES_NOTHING: &str = "names no paths, so it applies to nothing";
 
 const IMPORT_NAME_REQUIRED: &str = "architecture/restricted-import module names must not be blank";
 
+const BRANCH_NAMING_INVALID: &str =
+    "git/branch-naming types must not be empty or blank, and allow entries must not be blank";
+
+const ACCEPTED_ADR_INVALID: &str = "git/accepted-adr-immutable directory must not be blank, and \
+accepted and superseded must each name at least one status and no blank one";
+
 impl fmt::Display for ConfigError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -106,9 +113,8 @@ impl fmt::Display for ConfigError {
             Self::InvalidExclude { pattern } => {
                 write!(formatter, "exclude pattern must not be blank: {pattern:?}")
             }
-            Self::InvalidBranchNaming => formatter.write_str(
-                "git/branch-naming types must not be empty or blank, and allow entries must not be blank",
-            ),
+            Self::InvalidBranchNaming => formatter.write_str(BRANCH_NAMING_INVALID),
+            Self::InvalidAcceptedAdrImmutable => formatter.write_str(ACCEPTED_ADR_INVALID),
             Self::InvalidComplexityLimit => formatter.write_str(COMPLEXITY_AT_LEAST_ONE),
             Self::UnusedSuppressionDefeated => formatter.write_str(UNUSED_SUPPRESSION_ALWAYS_ON),
             Self::InvalidTodoMarkers => formatter.write_str(TODO_MARKERS_REQUIRED),
@@ -167,7 +173,7 @@ impl Error for ConfigError {
             | Self::DuplicateLayerName { .. }
             | Self::BlankAllowIn { .. }
             | Self::InvalidExclude { .. } => None,
-            Self::InvalidBranchNaming => None,
+            Self::InvalidBranchNaming | Self::InvalidAcceptedAdrImmutable => None,
         }
     }
 }

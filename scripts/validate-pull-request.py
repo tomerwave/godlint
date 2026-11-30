@@ -53,10 +53,13 @@ UNMUTATED = {
     "crates/godlint-core/src/source.rs": "#245: position math; larger, and more of its mutants will be equivalent",
     "crates/godlint-core/src/config/mod.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/rules.rs": "#245: configuration parsing",
+    "crates/godlint-core/src/config/adr.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/validate.rs": "#245: configuration validation",
     "crates/godlint-core/src/config/severity_only.rs": "type aliases; no decision to mutate",
     "crates/godlint-core/src/suites/readability.rs": "#245: decides what recommended@1 enables",
     "crates/godlint-core/src/config/error.rs": "#245: shapes the message a rejected configuration prints",
+    "crates/godlint-core/src/config/vocabulary.rs": "#245: configuration parsing",
+    "crates/godlint-core/src/suites/vocabulary.rs": "#245: decides what recommended@1 enables, and at what severity",
     "crates/godlint-core/src/repository.rs": "holds repository metadata; the rule and CLI fixtures exercise its only state",
     "crates/godlint-cli/src/report.rs": "#245: decides the JSON, SARIF and annotation shapes three gates parse",
     "crates/godlint-cli/src/workspace.rs": "#245: holds the message the released-agreement gate greps for",
@@ -292,6 +295,7 @@ def reported_dialects() -> dict[str, set[str]]:
             dialect = (
                 "Repository"
                 if path == "<branch>"
+                or name.endswith(".md")
                 or extension in {"sh", "bash"}
                 or (extension in {"yml", "yaml"} and not in_workflows)
                 or name in {"Cargo.toml", "package.json", "pyproject.toml", ".env", ".env.local", ".env.production", "credentials.json", "gcloud_credentials.json", "application_default_credentials.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"} or name.endswith((".pem", ".key", ".p12"))

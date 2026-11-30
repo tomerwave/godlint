@@ -10,6 +10,7 @@ use crate::{
     suppression,
 };
 
+pub mod accepted_adr_immutable;
 pub mod accountable_suppression;
 pub mod assertion_required;
 pub mod boolean_arguments;
@@ -37,6 +38,7 @@ pub mod function_size;
 pub mod function_statements;
 pub mod hardcoded_container_credentials;
 pub mod languages;
+mod lexical;
 mod line_count;
 pub mod line_length;
 mod lines;
@@ -52,6 +54,7 @@ pub mod no_control_flow_in_finally;
 pub mod no_duplicate_string;
 pub mod no_dynamic_execution;
 pub mod no_empty_test;
+pub mod no_environment_literal;
 pub mod no_focused_test;
 pub mod no_inline_script;
 pub mod no_insecure_random;
@@ -394,6 +397,7 @@ const WORKFLOW_EVALUATORS: &[WorkflowEvaluator] = &[
 
 const REPOSITORY_EVALUATORS: &[RepositoryEvaluator] = &[
     branch_naming::evaluate,
+    accepted_adr_immutable::evaluate,
     lockfile_version_drift::evaluate,
     exact_versions::evaluate,
     no_committed_secret_file::evaluate,
@@ -432,6 +436,7 @@ const EVALUATORS: &[Evaluator] = &[
     redundant_catch_rethrow::evaluate,
     no_commented_code::evaluate,
     no_duplicate_string::evaluate,
+    no_environment_literal::evaluate,
     no_production_log::evaluate,
     no_randomness_without_seed::evaluate,
     no_shell_command::evaluate,

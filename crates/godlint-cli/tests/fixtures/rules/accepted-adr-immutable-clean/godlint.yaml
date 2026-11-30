@@ -1,0 +1,4 @@
+version: 1
+rules:
+  git/accepted-adr-immutable:
+    severity: error
