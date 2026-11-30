@@ -14,6 +14,7 @@ impl Violation {
             Self::DynamicExecution { .. } | Self::DirectEnvironmentRead { .. } | Self::TimerWithoutDelay { .. } => Severity::Error,
             Self::ProductionLog { .. } | Self::InsecureRandom { .. } | Self::WeakHash { .. } => Severity::Error,
             Self::FocusedTest | Self::SkippedTest | Self::EmptyTest => Severity::Error,
+            Self::OpenerCommand { .. } => Severity::Error,
             Self::ShellCommand { .. } | Self::UndeclaredPermissions | Self::InheritedPermissions { .. } => Severity::Error,
             Self::HardcodedContainerCredential { .. } | Self::MutableActionReference { .. } | Self::ContradictoryActionLabels { .. } => Severity::Error,
             Self::ContradictoryActionPins { .. } | Self::TemplateInjection { certain: true, .. } | Self::AttackerInfluencedBotCondition { .. } => Severity::Error,

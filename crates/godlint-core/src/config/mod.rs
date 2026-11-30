@@ -94,6 +94,8 @@ pub struct Rules {
     pub no_internal_import: Option<NoInternalImportRule>,
     #[serde(rename = "security/no-shell-command")]
     pub no_shell_command: Option<NoShellCommandRule>,
+    #[serde(rename = "architecture/no-opener-command")]
+    pub no_opener_command: Option<NoProductionLogRule>,
     #[serde(rename = "testing/no-sleep-in-test")]
     pub no_sleep_in_test: Option<NoSleepInTestRule>,
     #[serde(rename = "testing/no-randomness-without-seed")]

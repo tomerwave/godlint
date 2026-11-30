@@ -78,6 +78,11 @@ pub(super) const MISSING_ASSERTION: &str = concat!(
     "do, or name the helper that asserts for it in extra-assertions."
 );
 
+pub(super) const OPENER_COMMAND: &str = concat!(
+    "runs as a subprocess to open a file or URL; use a maintained opener library instead, ",
+    "such as the `open` crate or npm package, Python's `webbrowser`, or Go's `pkg/browser`."
+);
+
 pub(super) const SHELL_COMMAND: &str = concat!(
     "runs its argument through a shell, so any value interpolated into it becomes executable; ",
     "pass the program and its arguments as an array instead."

@@ -419,6 +419,7 @@ fn dangerous_apis(rules: &mut Rules) {
         only_in: Vec::new(),
         allow_in: Vec::new(),
     });
+    rules.no_opener_command.get_or_insert_with(strict);
     rules
         .no_insecure_random
         .get_or_insert(NoInsecureRandomRule {

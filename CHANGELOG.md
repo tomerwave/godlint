@@ -7,6 +7,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [Unreleased]
+
+### Added
+
+- `architecture/no-opener-command` reports launching the operating system's opener as a subprocess —
+  `open`, `xdg-open`, `gnome-open`, `kde-open`, `wslview`, `explorer`, `start`, `gio open`,
+  `rundll32 url.dll` or `cmd /c start` — through Rust `Command::new`, Go `exec.Command`, Node
+  `child_process` (`spawn`, `execFile`, `exec` and their sync forms), `Bun.spawn`, Python
+  `subprocess` or `os.system`/`os.popen`. Use a maintained opener library instead. It runs at `error`
+  in `recommended@1`.
+
+### Internal
+
+- Call arguments record the elements of a JavaScript/TypeScript array or a Python list or tuple, each
+  read like an argument; Rust and Go record none. Not observable on its own.
+- The process-module corroboration `security/no-shell-command` uses moves to a shared module. Not
+  observable.
+
 ## [0.13.0] - 2026-11-28
 
 ### Added
