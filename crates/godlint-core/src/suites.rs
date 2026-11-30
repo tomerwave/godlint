@@ -1,8 +1,8 @@
 use std::num::NonZeroU32;
 
 use crate::config::{
-    AccountableSuppressionRule, AssertionRequiredRule, BotConditionsRule, BranchNamingRule,
-    CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
+    AcceptedAdrImmutableRule, AccountableSuppressionRule, AssertionRequiredRule, BotConditionsRule,
+    BranchNamingRule, CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
     DependencyBoundaryRule, DirectEnvironmentReadRule, EmptyErrorHandlerRule, EmptyFunctionRule,
     ExplicitTimerDelayRule, ExplicitWorkflowPermissionsRule, FilenameCaseRule,
     ForbiddenDependencyRule, FunctionNestingRule, FunctionStatementsRule,
@@ -80,6 +80,9 @@ fn git_policy(rules: &mut Rules) {
         types: default_branch_types(),
         allow: Vec::new(),
     });
+    rules
+        .accepted_adr_immutable
+        .get_or_insert_with(|| AcceptedAdrImmutableRule::at(Severity::Error));
 }
 
 fn continuous_integration(rules: &mut Rules) {

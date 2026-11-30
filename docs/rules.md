@@ -41,6 +41,7 @@ enforced there.
 | `ci/template-injection` | — | — | — | — | ✓ | — |
 | `ci/unredacted-secrets` | — | — | — | — | ✓ | — |
 | `ci/untrusted-github-env` | — | — | — | — | ✓ | — |
+| `git/accepted-adr-immutable` | — | — | — | — | — | ✓ |
 | `git/branch-naming` | — | — | — | — | — | ✓ |
 | `infra/pulumi-protect-stateful` | ✓ | · | — | · | — | — |
 | `infra/pulumi-unchecked-config` | ✓ | · | — | — | — | — |
@@ -774,6 +775,7 @@ as written; malformed bracketed names remain subject to the configured conventio
 
 | Rule | What it reports |
 | --- | --- |
+| `git/accepted-adr-immutable` | An architecture decision record accepted on the base revision that the change edits, deletes, renames, or moves to a status other than superseded |  |
 | `git/branch-naming` | A branch that lacks an allowed type and lowercase description |  |
 
 `git/branch-naming` uses `GITHUB_HEAD_REF` for pull requests and otherwise asks the current repository
@@ -785,6 +787,48 @@ always checked, so a pull request opened from a fork's `main` is still reported.
 `release`; a description must start lowercase or numeric and may contain lowercase letters, numbers,
 periods, underscores, hyphens and further slashes. `types` replaces that list, while `allow` accepts
 glob patterns for automation branches such as `dependabot/**`.
+
+### Change-scoped rules
+
+`git/accepted-adr-immutable` judges a change rather than a tree, so it needs a base revision:
+`godlint check --base <ref>`. Without `--base` it reports nothing, silently; the
+[GitHub Action](ci.md#the-github-action) passes the pull request's base on its own. A `--base` that
+names no commit is an error, exit `2`, whether or not a rule needs it, because a guard that skipped
+on a typo would look exactly like a guard that passed.
+
+For each record under `directory` (`docs/adr` by default) that is accepted at the base, the rule
+compares the base text with the working tree:
+
+| Change | Reported at |
+| --- | --- |
+| Any line other than a status line differs | The first line that differs |
+| The file is gone — deleted or renamed | Line 1 of the base path |
+| A status line names anything but an `accepted` or `superseded` status | That status line, or line 1 when none is left |
+
+So the one change an accepted record admits is its status becoming `Superseded by …`. A record
+is a Markdown file whose name starts with a digit, such as `0001-use-rust.md`, anywhere below the
+directory; `README.md` and `template.md` are not judged. A record whose status at the base is
+anything else — `Proposed`, say — may change freely.
+
+A status line is a line `Status: <value>`, matched without case and allowing list markers and bold,
+so Nygard's `Status: Accepted`, MADR 2's `* Status: accepted`, `**Status:** Accepted` and MADR 3's
+`status: accepted` front matter all count. The first status line decides whether the record was
+accepted. Nygard's other spelling, a `## Status` heading over a paragraph, is not read yet. Line
+endings and a trailing newline are not edits. `accepted` and `superseded` are lists of prefixes:
+
+```yaml
+rules:
+  git/accepted-adr-immutable:
+    severity: error
+    directory: docs/adr
+    accepted: [Accepted]
+    superseded: [Superseded by]
+```
+
+The comparison is with the working tree, so on a pull request it is only as accurate as the checkout:
+the action compares the merge commit `actions/checkout` produces with the base it was merged onto. It
+cannot be suppressed inline, because Markdown carries no suppression; `allow-in` names an exempt
+record.
 
 ## What a function means
 

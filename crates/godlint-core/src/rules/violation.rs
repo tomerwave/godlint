@@ -177,6 +177,11 @@ pub enum Violation {
     DependencyPolicy {
         message: String,
     },
+    EditedAcceptedAdr,
+    RemovedAcceptedAdr,
+    AcceptedAdrStatus {
+        superseded: Vec<String>,
+    },
 }
 
 impl Violation {
@@ -314,6 +319,9 @@ impl fmt::Display for Violation {
             Self::FilenameCase { name, case } => filename_case(formatter, name, case),
             Self::InvalidBranchName { name, types } => branch_name(formatter, name, types),
             Self::DependencyPolicy { message } => formatter.write_str(message),
+            Self::EditedAcceptedAdr => formatter.write_str(EDITED_ACCEPTED_ADR),
+            Self::RemovedAcceptedAdr => formatter.write_str(REMOVED_ACCEPTED_ADR),
+            Self::AcceptedAdrStatus { superseded } => accepted_adr_status(formatter, superseded),
             Self::ForbiddenDependency { package } => forbidden(formatter, package),
             Self::CrossedBoundary { from, to } => crossed_boundary(formatter, from, to),
             Self::BrokeIndependence { set, from, to } => independent(formatter, set, from, to),
@@ -401,6 +409,18 @@ fn overprovisioned_secrets(formatter: &mut fmt::Formatter<'_>, setting: &str) ->
 
 fn filename_case(formatter: &mut fmt::Formatter<'_>, name: &str, case: &str) -> fmt::Result {
     write!(formatter, "{name} is not {case}; rename the file to match.")
+}
+
+fn accepted_adr_status(formatter: &mut fmt::Formatter<'_>, superseded: &[String]) -> fmt::Result {
+    write!(
+        formatter,
+        "This ADR was accepted on the base, so its status may only change to one starting with {}.",
+        superseded
+            .iter()
+            .map(|status| format!("\"{status}\""))
+            .collect::<Vec<_>>()
+            .join(" or ")
+    )
 }
 
 fn branch_name(formatter: &mut fmt::Formatter<'_>, name: &str, types: &[String]) -> fmt::Result {

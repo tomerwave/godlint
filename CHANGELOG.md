@@ -11,6 +11,15 @@ speaks about.
 
 ### Added
 
+- `godlint check --base <ref>` gives change-scoped rules the revision a change is measured against.
+  Without it they report nothing; a `--base` that names no commit exits `2`.
+- `git/accepted-adr-immutable` reports a Markdown architecture decision record that was
+  `Status: Accepted` at the base and that the change edits, deletes, renames, or moves to any status
+  but `Superseded by …`. `directory` (default `docs/adr`), `accepted` and `superseded` are
+  configurable; it needs `--base` and runs at `error` in `recommended@1`.
+- The GitHub Action takes a `base` input. On a pull request it defaults to the pull request's base
+  commit, which it fetches when the checkout lacks it, and it passes `--base` only to a Godlint that
+  understands it.
 - `architecture/no-environment-literal` reports a string literal naming a deployment environment
   listed in `names`: the whole literal, or a segment bounded by `.`, `-`, `_`, `/` or `:`, ignoring
   ASCII case — `"api.staging.example.com"`, `"monada-production"`. Prose such as

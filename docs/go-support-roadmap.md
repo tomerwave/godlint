@@ -79,6 +79,7 @@ These rules already apply to Go repositories. They do not require Go parser supp
 | Rule | Go | Decision and reason |
 | --- | --- | --- |
 | `git/branch-naming` | Existing | Reads branch metadata. |
+| `git/accepted-adr-immutable` | Existing | Reads Markdown records at a base revision. |
 | `repository/no-committed-secret-file` | Existing | Reads repository paths. |
 | `dependencies/lockfile-version-drift` | Existing, with a boundary | Go’s `go.mod` has no own package version to compare with `go.sum`; the current own-version rule should not invent one. |
 | `ci/bot-conditions` | Existing | Reads workflow YAML. |

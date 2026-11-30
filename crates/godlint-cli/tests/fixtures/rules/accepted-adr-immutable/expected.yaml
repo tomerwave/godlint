@@ -1,0 +1,5 @@
+exit-code: 1
+stdout: |
+  docs/adr/0001-use-rust.md:5:1: error[git/accepted-adr-immutable] This ADR was accepted on the base, so its text cannot change; record the new decision in a new ADR that supersedes it.
+  docs/adr/0002-use-yaml.md:1:1: error[git/accepted-adr-immutable] This ADR was accepted on the base and cannot be deleted or renamed; mark it superseded by the ADR that replaces it instead.
+  docs/adr/0003-ship-a-binary.md:3:1: error[git/accepted-adr-immutable] This ADR was accepted on the base, so its status may only change to one starting with "Superseded by".

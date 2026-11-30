@@ -1,13 +1,14 @@
 use crate::{
     config::{Config, Severity},
     rules::{
-        Languages, Rule, accountable_suppression::AccountableSuppression,
-        assertion_required::AssertionRequired, bot_conditions::BotConditions,
-        branch_naming::BranchNaming, cognitive_complexity::CognitiveComplexity,
-        condition_complexity::ConditionComplexity, decision_complexity::DecisionComplexity,
-        dependency_boundary::DependencyBoundary, direct_environment_read::DirectEnvironmentRead,
-        empty_error_handler::EmptyErrorHandler, empty_function::EmptyFunction,
-        exact_versions::ExactVersions, explicit_timer_delay::ExplicitTimerDelay,
+        Languages, Rule, accepted_adr_immutable::AcceptedAdrImmutable,
+        accountable_suppression::AccountableSuppression, assertion_required::AssertionRequired,
+        bot_conditions::BotConditions, branch_naming::BranchNaming,
+        cognitive_complexity::CognitiveComplexity, condition_complexity::ConditionComplexity,
+        decision_complexity::DecisionComplexity, dependency_boundary::DependencyBoundary,
+        direct_environment_read::DirectEnvironmentRead, empty_error_handler::EmptyErrorHandler,
+        empty_function::EmptyFunction, exact_versions::ExactVersions,
+        explicit_timer_delay::ExplicitTimerDelay,
         explicit_workflow_permissions::ExplicitWorkflowPermissions, file_size::FileSize,
         filename_case::FilenameCase, forbidden_dependency::ForbiddenDependency,
         frozen_lockfile_install::FrozenLockfileInstall, function_nesting::FunctionNesting,
@@ -115,6 +116,7 @@ registrations! {
     ModuleIndependence => module_independence, true;
     FilenameCase => filename_case, true;
     BranchNaming => branch_naming, false;
+    AcceptedAdrImmutable => accepted_adr_immutable, false;
     LockfileVersionDrift => lockfile_version_drift, true;
     ExactVersions => exact_versions, true;
     ExplicitWorkflowPermissions => explicit_workflow_permissions, true;

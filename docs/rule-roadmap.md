@@ -457,6 +457,7 @@ each appears in the list.
 | `security/forbidden-dependency` | Shipped | Package/import mapping | High | Block dependencies by explicit policy |
 | `architecture/filename-case` | Shipped | Repository path fact | Medium | Support scoped case conventions and generated-file exceptions |
 | `git/branch-naming` | Shipped | Repository branch fact | High | `types`, automation `allow` globs |
+| `git/accepted-adr-immutable` | Shipped | Base file fact, read with `check --base` | High | Accepted records change only to superseded; `directory`, `accepted`, `superseded`; in `recommended@1` |
 | `dependencies/lockfile-version-drift` | Shipped | Manifest and lockfile repository facts | High | Own-version comparison only; `allow-in` path globs |
 | `dependencies/exact-versions` | Shipped | `package.json` dependency spec facts | High | Semver ranges, `latest`, empty specs and git refs without a commit in installed sections; peers and local protocols unjudged; in `recommended@1` |
 

@@ -22,6 +22,13 @@ inputs:
     description: Directory to run in, which is where godlint.yaml is read from.
     required: false
     default: "."
+  base:
+    description: >
+      Git revision a change is measured against, for change-scoped rules such as
+      git/accepted-adr-immutable. On a pull request it defaults to the pull request's base commit,
+      fetched if the checkout lacks it. Elsewhere it defaults to none, and those rules are silent.
+    required: false
+    default: ""
   summary:
     description: Write a summary of the findings to the job summary.
     required: false
@@ -120,6 +127,43 @@ runs:
         echo "$directory" >> "$GITHUB_PATH"
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
+    # A default checkout holds only the merge commit, so the base is fetched on its own, one commit
+    # deep: change-scoped rules read its tree and nothing older. A pinned Godlint from before --base
+    # would read the flag as a path, so it is passed only to a binary whose usage names it. The pull
+    # request default is best effort and warns when it cannot be fetched; a base the workflow named is
+    # always passed, so a wrong one fails the check instead of skipping it.
+    - name: Resolve the base
+      id: base
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        REQUESTED: ${{ inputs.base }}
+        PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -euo pipefail
+
+        base="${REQUESTED:-$PULL_REQUEST_BASE}"
+
+        if [ -z "$base" ]; then
+          exit 0
+        fi
+
+        usage="$(godlint --help)"
+
+        if [[ "$usage" != *--base* ]]; then
+          echo "::notice::This Godlint predates --base, so change-scoped rules are skipped."
+          exit 0
+        fi
+
+        if ! git cat-file -e "$base^{commit}" 2>/dev/null &&
+          ! git fetch --quiet --no-tags --depth=1 origin "$base" &&
+          [ -z "$REQUESTED" ]; then
+          echo "::warning::Could not fetch the pull request base $base, so change-scoped rules are skipped."
+          exit 0
+        fi
+
+        echo "ref=$base" >> "$GITHUB_OUTPUT"
+
     # --format github turns each finding into an annotation on the exact line of the diff. It needs
     # no token and no permissions, which is why it also works on a pull request from a fork.
     - name: Run Godlint
@@ -128,6 +172,7 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       env:
         PATHS: ${{ inputs.paths }}
+        BASE: ${{ steps.base.outputs.ref }}
       run: |
         set -uo pipefail
 
@@ -139,9 +184,14 @@ runs:
         # whole point of the step. GitHub invokes this shell with -e, which a script's own `set -o`
         # line cannot undo — only turning the flag off does — so without this the step ended at the
         # pipeline below and never reached a single line after it.
+        base=()
+        if [ -n "${BASE:-}" ]; then
+          base=(--base "$BASE")
+        fi
+
         set +e
         # shellcheck disable=SC2086
-        godlint check --format github $PATHS 2>&1 | tee "$output"
+        godlint check --format github ${base[@]+"${base[@]}"} $PATHS 2>&1 | tee "$output"
         # Copied whole and at once: PIPESTATUS describes the last pipeline, and an assignment is
         # itself a command, so reading it twice reads the second time from the assignment.
         statuses=("${PIPESTATUS[@]}")
