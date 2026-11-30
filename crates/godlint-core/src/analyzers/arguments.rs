@@ -1,10 +1,7 @@
 use tree_sitter::Node;
 
-use crate::{
-    analyzers::vocabulary::{self, Argument, Vocabulary},
-    facts::CallArgument,
-    source::SourceFile,
-};
+use super::vocabulary::{self, Argument, Vocabulary};
+use crate::{facts::CallArgument, source::SourceFile};
 
 pub(super) fn call_arguments(
     node: Node<'_>,
@@ -47,6 +44,12 @@ fn read_argument(
             properties
                 .into_iter()
                 .map(|property| read_argument(property, source, vocabulary))
+                .collect()
+        }),
+        elements: (vocabulary.elements)(argument.value).map(|elements| {
+            elements
+                .into_iter()
+                .map(|element| read_argument(element, source, vocabulary))
                 .collect()
         }),
     }

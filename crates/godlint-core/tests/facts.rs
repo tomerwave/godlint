@@ -86,21 +86,14 @@ fn records_a_comment_with_its_kind() {
     assert_eq!(fact.text(), "fn outer() ");
 }
 
-fn call_arguments() -> Vec<CallArgument> {
-    vec![
-        CallArgument {
-            name: None,
-            literal: Some("1".to_owned()),
-            is_boolean: false,
-            properties: None,
-        },
-        CallArgument {
-            name: Some("flag".to_owned()),
-            literal: Some("true".to_owned()),
-            is_boolean: true,
-            properties: None,
-        },
-    ]
+fn argument(name: Option<&str>, literal: &str, is_boolean: bool) -> CallArgument {
+    CallArgument {
+        name: name.map(str::to_owned),
+        literal: Some(literal.to_owned()),
+        is_boolean,
+        properties: None,
+        elements: None,
+    }
 }
 
 #[test]
@@ -114,7 +107,10 @@ fn records_a_call() {
                 path: "inner".to_owned(),
                 is_macro: false,
             },
-            arguments: call_arguments(),
+            arguments: vec![
+                argument(None, "1", false),
+                argument(Some("flag"), "true", true),
+            ],
             has_type_arguments: false,
         },
     );

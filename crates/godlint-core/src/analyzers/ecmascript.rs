@@ -25,6 +25,7 @@ pub(super) const VOCABULARY: Vocabulary = Vocabulary {
     argument,
     literal,
     properties,
+    elements,
     has_type_arguments,
     test,
     assertion,
@@ -240,6 +241,10 @@ fn property_key(key: Node<'_>) -> Option<Node<'_>> {
         "string" => key.named_child(0),
         _ => None,
     }
+}
+
+fn elements(node: Node<'_>) -> Option<Vec<Argument<'_>>> {
+    super::vocabulary::sequence_elements(node, &["array"])
 }
 
 fn literal(node: Node<'_>, source: &str) -> Option<String> {

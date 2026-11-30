@@ -40,6 +40,7 @@ const VOCABULARY: Vocabulary = Vocabulary {
     argument,
     literal,
     properties: super::vocabulary::no_properties,
+    elements,
     has_type_arguments: super::vocabulary::no_type_arguments,
     test,
     assertion,
@@ -275,6 +276,10 @@ fn argument(node: Node<'_>) -> Option<Argument<'_>> {
         name: None,
         value: node,
     })
+}
+
+fn elements(node: Node<'_>) -> Option<Vec<Argument<'_>>> {
+    super::vocabulary::sequence_elements(node, &["list", "tuple"])
 }
 
 fn literal(node: Node<'_>, source: &str) -> Option<String> {
