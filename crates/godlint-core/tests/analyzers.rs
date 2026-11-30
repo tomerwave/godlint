@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::path::PathBuf;
 
 use godlint_core::{analyzers::analyze, facts::CommentKind, source::SourceFile};
@@ -21,6 +19,9 @@ mod go;
 
 #[path = "analyzers/manifest.rs"]
 mod manifest;
+
+#[path = "analyzers/lint_attributes.rs"]
+mod lint_attributes;
 
 const SUPPORTED: [&str; 11] = [
     "rs", "js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts", "py", "pyi",

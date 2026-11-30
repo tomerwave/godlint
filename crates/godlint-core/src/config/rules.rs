@@ -6,20 +6,6 @@ use crate::config::{Scoped, Severity};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct AccountableSuppressionRule {
-    pub severity: Severity,
-    #[serde(default, rename = "only-in")]
-    pub only_in: Vec<String>,
-    #[serde(default, rename = "allow-in")]
-    pub allow_in: Vec<String>,
-    #[serde(default, rename = "require-owner")]
-    pub require_owner: bool,
-    #[serde(default, rename = "require-expiry")]
-    pub require_expiry: bool,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct RestrictedCallRule {
     pub severity: Severity,
     #[serde(default, rename = "only-in")]
@@ -529,7 +515,6 @@ const fn enabled() -> bool {
 }
 
 scoped! {
-    AccountableSuppressionRule,
     AssertionRequiredRule,
     BotConditionsRule,
     BranchNamingRule,

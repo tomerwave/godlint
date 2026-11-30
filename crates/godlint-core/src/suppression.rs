@@ -252,7 +252,7 @@ fn spent_lines(rest: &[(usize, &str)], kind: CommentKind) -> usize {
         .count()
 }
 
-fn lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
+pub(crate) fn lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
     let mut offset = 0;
 
     text.split('\n').map(move |line| {
@@ -274,7 +274,7 @@ struct Directive<'a> {
 
 fn directive(line: &str, kind: CommentKind, opens: bool) -> Option<Directive<'_>> {
     let quotes = quotes_open(kind, opens);
-    let opened = line.trim_start_matches(|character| is_furniture(character, quotes));
+    let opened = opening(line, kind, opens);
     let offset = line.len() - opened.len();
     let body = opened.trim_end_matches(|character| is_closing(character, quotes));
 
@@ -288,6 +288,12 @@ fn directive(line: &str, kind: CommentKind, opens: bool) -> Option<Directive<'_>
             length: body.len(),
         })
     })
+}
+
+pub(crate) fn opening(line: &str, kind: CommentKind, opens: bool) -> &str {
+    let quotes = quotes_open(kind, opens);
+
+    line.trim_start_matches(|character| is_furniture(character, quotes))
 }
 
 fn is_closing(character: char, quotes: bool) -> bool {

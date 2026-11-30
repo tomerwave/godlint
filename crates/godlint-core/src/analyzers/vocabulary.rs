@@ -82,6 +82,7 @@ pub(crate) struct Vocabulary {
     pub assertion: for<'tree> fn(Node<'tree>, &str) -> Option<Assertion<'tree>>,
     pub import: fn(Node<'_>) -> Option<Node<'_>>,
     pub comment_kind: fn(Node<'_>, &str) -> Option<CommentKind>,
+    pub is_lint_attribute: fn(Node<'_>, &str) -> bool,
     pub has_implicit_tail_return: fn(Node<'_>) -> bool,
 }
 
@@ -115,6 +116,10 @@ pub(crate) fn sequence_elements<'tree>(
 }
 
 pub(crate) fn no_type_arguments(_node: Node<'_>) -> bool {
+    false
+}
+
+pub(crate) fn no_lint_attributes(_node: Node<'_>, _source: &str) -> bool {
     false
 }
 

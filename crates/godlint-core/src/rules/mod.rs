@@ -59,6 +59,7 @@ pub mod no_focused_test;
 pub mod no_inline_script;
 pub mod no_insecure_random;
 pub mod no_internal_import;
+pub mod no_lint_suppression;
 pub mod no_monolithic_job;
 pub mod no_network_in_unit_test;
 pub mod no_opener_command;
@@ -414,6 +415,7 @@ const EVALUATORS: &[Evaluator] = &[
     empty_function::evaluate,
     empty_error_handler::evaluate,
     todo_requires_reference::evaluate,
+    no_lint_suppression::evaluate,
     parameter_count::evaluate,
     decision_complexity::evaluate,
     condition_complexity::evaluate,

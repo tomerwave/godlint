@@ -1,0 +1,7 @@
+exit-code: 1
+
+stdout: |
+  example.rs:1:1: error[policy/no-lint-suppression] godlint-ignore-next-line silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.rs:5:5: error[policy/no-lint-suppression] godlint-ignore-enclosing silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+
+stderr: ""

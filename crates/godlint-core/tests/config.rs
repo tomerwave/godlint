@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use godlint_core::config::{Config, ConfigError, DEFAULT_EXCLUDES};
 
 #[path = "support/temporary.rs"]

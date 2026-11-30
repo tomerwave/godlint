@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::path::Path;
 
 use godlint_core::scan::{MAX_SOURCE_BYTES, ScanError, ScanReport, scan};

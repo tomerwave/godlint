@@ -8,6 +8,7 @@ mod adr;
 mod error;
 mod rules;
 mod severity_only;
+mod suppression_rules;
 mod validate;
 mod vocabulary;
 
@@ -15,6 +16,7 @@ pub use adr::*;
 pub use error::ConfigError;
 pub use rules::*;
 pub use severity_only::*;
+pub use suppression_rules::{AccountableSuppressionRule, NoLintSuppressionRule};
 pub use vocabulary::*;
 
 pub const DEFAULT_EXCLUDES: [&str; 12] = [
@@ -80,6 +82,8 @@ pub struct Rules {
     pub accountable_suppression: Option<AccountableSuppressionRule>,
     #[serde(rename = "policy/unused-suppression")]
     pub unused_suppression: Option<UnusedSuppressionRule>,
+    #[serde(rename = "policy/no-lint-suppression")]
+    pub no_lint_suppression: Option<NoLintSuppressionRule>,
     #[serde(rename = "architecture/restricted-call")]
     pub restricted_call: Option<RestrictedCallRule>,
     #[serde(rename = "security/no-dynamic-execution")]

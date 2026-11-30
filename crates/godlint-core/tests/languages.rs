@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
@@ -60,11 +58,14 @@ fn documented_row(line: &str) -> Option<(String, Vec<String>)> {
 fn declared() -> Matrix {
     rule_ids()
         .map(|rule| {
-            let languages = rule_languages(rule).expect("registered rule");
-            let marks = Dialect::EVERY
-                .iter()
-                .map(|dialect| mark(languages.absence(*dialect)).to_owned())
-                .collect();
+            let marks = rule_languages(rule)
+                .map(|languages| {
+                    Dialect::EVERY
+                        .iter()
+                        .map(|dialect| mark(languages.absence(*dialect)).to_owned())
+                        .collect()
+                })
+                .unwrap_or_default();
 
             (rule.to_owned(), marks)
         })

@@ -1,5 +1,3 @@
-#![allow(clippy::expect_used, clippy::unwrap_used)]
-
 use std::error::Error;
 
 use godlint_core::date::{Date, DateError};

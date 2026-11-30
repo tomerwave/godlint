@@ -77,6 +77,10 @@ propagation.
 
 ### `policy/accountable-tool-suppression`
 
+`policy/no-lint-suppression` now ships the stricter form: it reports every such directive rather than
+an unaccountable one. This proposal remains for a repository that wants scoped, explained exceptions
+instead of none.
+
 Report a native linter or type-checker suppression that is broader or less accountable than its
 ecosystem permits. Coding agents frequently silence a diagnostic instead of fixing it; that
 decision should remain specific and reviewable.

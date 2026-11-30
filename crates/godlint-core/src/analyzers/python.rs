@@ -46,6 +46,7 @@ const VOCABULARY: Vocabulary = Vocabulary {
     assertion,
     import,
     comment_kind,
+    is_lint_attribute: super::vocabulary::no_lint_attributes,
     has_implicit_tail_return,
 };
 

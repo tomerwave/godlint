@@ -1,0 +1,33 @@
+exit-code: 1
+
+stdout: |
+  example.go:3:1: error[policy/no-lint-suppression] nolint silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.go:6:1: error[policy/no-lint-suppression] nolint silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.go:9:1: error[policy/no-lint-suppression] lint:ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.go:12:1: error[policy/no-lint-suppression] lint:file-ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.js:1:14: error[policy/no-lint-suppression] eslint-disable-line silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:1:12: error[policy/no-lint-suppression] noqa silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:2:13: error[policy/no-lint-suppression] noqa silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:3:1: error[policy/no-lint-suppression] ruff: noqa silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:4:1: error[policy/no-lint-suppression] flake8: noqa silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:5:19: error[policy/no-lint-suppression] type: ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:6:19: error[policy/no-lint-suppression] type: ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:7:19: error[policy/no-lint-suppression] pyright: ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:8:1: error[policy/no-lint-suppression] pylint: disable silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.py:9:1: error[policy/no-lint-suppression] pylint: disable-next silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.rs:1:4: error[policy/no-lint-suppression] allow(...) silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.rs:3:3: error[policy/no-lint-suppression] allow(...) silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.rs:6:3: error[policy/no-lint-suppression] expect(...) silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.rs:11:18: error[policy/no-lint-suppression] allow(...) silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:1:1: error[policy/no-lint-suppression] eslint-disable-next-line silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:3:1: error[policy/no-lint-suppression] eslint-disable silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:4:1: error[policy/no-lint-suppression] biome-ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:6:1: error[policy/no-lint-suppression] biome-ignore-all silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:7:1: error[policy/no-lint-suppression] oxlint-disable-next-line silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:8:1: error[policy/no-lint-suppression] deno-lint-ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:9:1: error[policy/no-lint-suppression] @ts-ignore silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:10:1: error[policy/no-lint-suppression] @ts-expect-error silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:11:1: error[policy/no-lint-suppression] @ts-nocheck silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+  example.ts:12:1: error[policy/no-lint-suppression] eslint-disable silences a check; fix the code, or fix the rule upstream, instead of suppressing it.
+
+stderr: ""

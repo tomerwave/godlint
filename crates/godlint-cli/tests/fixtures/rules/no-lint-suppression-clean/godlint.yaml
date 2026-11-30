@@ -1,0 +1,7 @@
+version: 1
+
+rules:
+  policy/no-lint-suppression:
+    severity: error
+  maintainability/empty-function:
+    severity: error
