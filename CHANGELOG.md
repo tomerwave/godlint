@@ -7,6 +7,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [Unreleased]
+
+### Added
+
+- `ci/condition-complexity` reports a step or job `if:` that calls `fromJSON` or combines more than
+  two `&&`/`||` operators; operators inside quoted strings are not counted. Decide in a step and test
+  its output instead. It runs at `error` in `recommended@1`.
+
+### Internal
+
+- Configuration aliases for severity-only rules move to `config/severity_only.rs`, keeping
+  `config/rules.rs` under the file-size limit. Not observable.
+
 ## [0.13.0] - 2026-11-28
 
 ### Added

@@ -6,10 +6,12 @@ use crate::{glob, suites};
 
 mod error;
 mod rules;
+mod severity_only;
 mod validate;
 
 pub use error::ConfigError;
 pub use rules::*;
+pub use severity_only::*;
 
 pub const DEFAULT_EXCLUDES: [&str; 12] = [
     ".git",
@@ -168,6 +170,8 @@ pub struct Rules {
     pub untrusted_github_env: Option<UntrustedGithubEnvRule>,
     #[serde(rename = "ci/no-silenced-failure")]
     pub no_silenced_failure: Option<NoSilencedFailureRule>,
+    #[serde(rename = "ci/condition-complexity")]
+    pub workflow_condition_complexity: Option<WorkflowConditionComplexityRule>,
     #[serde(flatten)]
     unrecognised: BTreeMap<String, IgnoredAny>,
 }

@@ -82,6 +82,9 @@ fn git_policy(rules: &mut Rules) {
 fn continuous_integration(rules: &mut Rules) {
     workflow_shape(rules);
     rules
+        .workflow_condition_complexity
+        .get_or_insert_with(strict);
+    rules
         .frozen_lockfile_install
         .get_or_insert(NoWorkflowCommentsRule {
             severity: Severity::Error,

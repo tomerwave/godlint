@@ -143,6 +143,9 @@ pub enum Violation {
     NoControlFlowInFinally,
     RedundantCatchRethrow,
     CommittedSecretFile,
+    ComplexWorkflowCondition {
+        expression: String,
+    },
     CommentedCode,
     DuplicateString {
         value: String,
@@ -343,6 +346,7 @@ impl fmt::Display for Violation {
             Self::NoControlFlowInFinally => formatter.write_str(NO_CONTROL_FLOW_IN_FINALLY),
             Self::RedundantCatchRethrow => formatter.write_str(REDUNDANT_CATCH_RETHROW),
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
+            Self::ComplexWorkflowCondition { expression } => write!(formatter, "\"{expression}\" {COMPLEX_WORKFLOW_CONDITION}"),
             Self::CommentedCode => formatter.write_str(COMMENTED_CODE),
             Self::DuplicateString { value } => write!(formatter, "\"{value}\" {DUPLICATE_STRING}"),
             Self::InsecureRandom { callee, secure } => insecure_random(formatter, callee, secure),

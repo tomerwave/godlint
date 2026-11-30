@@ -41,6 +41,8 @@ fixture_tests! {
     accountable_suppression => "accountable-suppression",
     bot_conditions => "bot-conditions",
     bot_conditions_clean => "bot-conditions-clean",
+    ci_condition_complexity => "ci-condition-complexity",
+    ci_condition_complexity_clean => "ci-condition-complexity-clean",
     clean_repository => "clean",
     cognitive_complexity => "cognitive-complexity",
     cognitive_complexity_clean => "cognitive-complexity-clean",

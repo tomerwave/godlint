@@ -1,0 +1,24 @@
+name: Clean
+
+on:
+  push:
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - id: decide
+        run: echo "deploy=true" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: publish
+      - if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release' }}
+        run: deploy
+      - if: github.event.head_commit.message != 'a && b || c && d || fromJSON(e)'
+        run: report

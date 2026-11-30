@@ -1,0 +1,21 @@
+name: Report
+
+on:
+  push:
+
+jobs:
+  braced-job:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.forced && github.repository_owner == 'acme' }}
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(fromJSON('["main", "release"]'), github.ref_name)
+        run: publish
+      - if: ${{ fromJson(needs.plan.outputs.matrix).deploy }}
+        run: deploy
+      - if: success() || failure() || cancelled() || github.event_name == 'release'
+        run: report
+  unbraced-job:
+    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - run: deploy

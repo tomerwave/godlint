@@ -95,6 +95,7 @@ pub mod unredacted_secrets;
 pub mod untrusted_github_env;
 pub mod unused_suppression;
 mod workflow_condition;
+pub mod workflow_condition_complexity;
 mod workflow_expression;
 
 pub use languages::{Absence, Languages};
@@ -406,6 +407,7 @@ const WORKFLOW_EVALUATORS: &[WorkflowEvaluator] = &[
     no_silenced_failure::evaluate,
     unredacted_secrets::evaluate,
     untrusted_github_env::evaluate,
+    workflow_condition_complexity::evaluate,
 ];
 
 const REPOSITORY_EVALUATORS: &[RepositoryEvaluator] = &[

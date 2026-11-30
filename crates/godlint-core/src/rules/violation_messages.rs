@@ -26,6 +26,10 @@ pub(super) const NO_CONTROL_FLOW_IN_FINALLY: &str = "A finally block contains es
 pub(super) const REDUNDANT_CATCH_RETHROW: &str =
     "This handler only rethrows the caught error; remove it or add useful handling or context.";
 pub(super) const COMMITTED_SECRET_FILE: &str = "This filename commonly contains credentials or private keys; keep it out of version control and provide a safe example instead.";
+pub(super) const COMPLEX_WORKFLOW_CONDITION: &str = concat!(
+    "decides too much inside an if: (fromJSON or more than two && and || operators); ",
+    "compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'."
+);
 pub(super) const COMMENTED_CODE: &str =
     "This comment appears to be disabled source code; delete it or restore it as executable code.";
 pub(super) const DUPLICATE_STRING: &str =

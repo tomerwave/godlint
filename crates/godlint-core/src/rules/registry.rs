@@ -35,6 +35,7 @@ use crate::{
         template_injection::TemplateInjection, todo_requires_reference::TodoRequiresReference,
         unredacted_secrets::UnredactedSecrets, untrusted_github_env::UntrustedGithubEnv,
         unused_suppression::UnusedSuppression,
+        workflow_condition_complexity::WorkflowConditionComplexity,
     },
 };
 
@@ -130,6 +131,7 @@ registrations! {
     NoSilencedFailure => no_silenced_failure, true;
     NoWorkflowComments => no_workflow_comments, true;
     HardcodedContainerCredentials => hardcoded_container_credentials, true;
+    WorkflowConditionComplexity => workflow_condition_complexity, true;
 }
 
 pub fn rule_ids() -> impl Iterator<Item = &'static str> {

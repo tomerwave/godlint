@@ -26,6 +26,7 @@ enforced there.
 | `architecture/restricted-call` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `ci/bot-conditions` | — | — | — | — | ✓ | — |
+| `ci/condition-complexity` | — | — | — | — | ✓ | — |
 | `ci/explicit-workflow-permissions` | — | — | — | — | ✓ | — |
 | `ci/hardcoded-container-credentials` | — | — | — | — | ✓ | — |
 | `ci/no-comments` | — | — | — | — | ✓ | — |
@@ -213,6 +214,7 @@ have to decide what interpolation looks like inside an f-string.
 | Rule | What it reports |
 | --- | --- |
 | `ci/bot-conditions` | A step or job condition that compares an attacker-influenced actor field with a configured bot identity |  |
+| `ci/condition-complexity` | A step or job `if:` that calls `fromJSON` or combines more than two `&&`/`\|\|` operators |  |
 | `ci/pin-third-party-actions` | A workflow step using a third-party action at a ref that can move |  |
 | `ci/stale-action-refs` | A commit-pinned action without an inline version label, or contradictory labels and pins within the repository |  |
 | `ci/explicit-workflow-permissions` | A job that runs with whatever the repository grants by default |  |
@@ -333,6 +335,20 @@ Expressions in `env:` and `with:` values are deliberately silent. In particular,
 attacker-influenced value through `env:` is GitHub's documented remedy; reporting it would tell the
 author to undo the fix. `allow-in` accepts path globs for workflows whose scripts are reviewed under a
 different policy.
+
+`ci/condition-complexity` reports a step or job `if:` that calls `fromJSON` (in any case) or
+combines more than two `&&` and `||` operators. Text inside a quoted string is not counted. An `if:`
+like that is a program hidden in YAML: it cannot be tested, logged or named, and a reader has to
+evaluate it in their head. Decide in a step, give the decision a name, and test it:
+
+```yaml
+- id: plan
+  run: echo "deploy=$(./scripts/should-deploy)" >> "$GITHUB_OUTPUT"
+- if: steps.plan.outputs.deploy == 'true'
+  run: ./scripts/deploy
+```
+
+The limit of two operators is fixed rather than configurable: `a && b || c` still reads in one pass.
 
 `ci/bot-conditions` reports braced and unbraced step-level and job-level `if:` expressions that
 compare `github.actor` or `github.triggering_actor` with an identity in `bots`, or pass one of those

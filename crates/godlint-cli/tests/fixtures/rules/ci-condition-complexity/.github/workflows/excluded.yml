@@ -1,0 +1,11 @@
+name: Excluded
+
+on:
+  push:
+
+jobs:
+  deploy:
+    if: fromJSON(vars.DEPLOY)
+    runs-on: ubuntu-latest
+    steps:
+      - run: deploy

@@ -191,3 +191,6 @@ mod template_injection;
 
 #[path = "rules/unused_suppression.rs"]
 mod unused_suppression;
+
+#[path = "rules/workflow_condition_complexity.rs"]
+mod workflow_condition_complexity;
