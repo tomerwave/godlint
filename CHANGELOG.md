@@ -18,6 +18,12 @@ speaks about.
   including inner ones and under `cfg_attr`. A directive counts only where it opens the comment, so
   prose mentioning one is silent. Godlint's own `godlint-ignore-*` directives are reported only with
   `include-godlint: true`. It runs at `error` in `recommended@1`.
+- `architecture/no-opener-command` reports launching the operating system's opener as a subprocess —
+  `open`, `xdg-open`, `gnome-open`, `kde-open`, `wslview`, `explorer`, `start`, `gio open`,
+  `rundll32 url.dll` or `cmd /c start` — through Rust `Command::new`, Go `exec.Command`, Node
+  `child_process` (`spawn`, `execFile`, `exec` and their sync forms), `Bun.spawn`, Python
+  `subprocess` or `os.system`/`os.popen`. Use a maintained opener library instead. It runs at `error`
+  in `recommended@1`.
 - `godlint check --base <ref>` gives change-scoped rules the revision a change is measured against.
   Without it they report nothing; a `--base` that names no commit exits `2`.
 - `git/accepted-adr-immutable` reports a Markdown architecture decision record that was
@@ -44,6 +50,10 @@ speaks about.
 - `AccountableSuppressionRule` and the new rule's configuration move to `config/suppression_rules.rs`,
   the policy suite to `suites/policy.rs`, and the comment fact builder to `analyzers/annotations.rs`,
   keeping each file under the file-size limit. Not observable.
+- Call arguments record the elements of a JavaScript/TypeScript array or a Python list or tuple, each
+  read like an argument; Rust and Go record none. Not observable on its own.
+- The process-module corroboration `security/no-shell-command` uses moves to a shared module. Not
+  observable.
 - `maintainability/no-duplicate-string`'s string-literal scanner moves to a shared module, unchanged.
   Not observable.
 

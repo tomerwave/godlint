@@ -1,0 +1,7 @@
+version: 1
+
+rules:
+  architecture/no-opener-command:
+    severity: error
+    allow-in:
+      - tools/**

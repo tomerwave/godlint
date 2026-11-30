@@ -3,21 +3,20 @@ use std::num::NonZeroU32;
 use crate::config::{
     AcceptedAdrImmutableRule, AssertionRequiredRule, BotConditionsRule, BranchNamingRule,
     CognitiveComplexityRule, ConditionComplexityRule, DecisionComplexityRule,
-    DependencyBoundaryRule, DirectEnvironmentReadRule, EmptyErrorHandlerRule, EmptyFunctionRule,
-    ExplicitTimerDelayRule, ExplicitWorkflowPermissionsRule, FilenameCaseRule,
-    ForbiddenDependencyRule, FunctionNestingRule, FunctionStatementsRule,
-    HardcodedContainerCredentialsRule, LineLimitRule, ModuleIndependenceRule,
-    NoDynamicExecutionRule, NoEmptyTestRule, NoFocusedTestRule, NoInsecureRandomRule,
-    NoInternalImportRule, NoMonolithicJobRule, NoNetworkInUnitTestRule, NoProductionLogRule,
-    NoRandomnessWithoutSeedRule, NoShellCommandRule, NoSilencedFailureRule, NoSkippedTestRule,
-    NoSleepInTestRule, NoTestHelperInProductionRule, NoWeakHashRule, NoWorkflowCommentsRule,
-    OverprovisionedSecretsRule, ParameterCountRule, PinThirdPartyActionsRule, RestrictedCallRule,
-    RestrictedImportRule, ReturnCountRule, Rules, SecretsInheritRule, Severity,
-    StaleActionRefsRule, TemplateInjectionRule, UnredactedSecretsRule, UntrustedGithubEnvRule,
-    default_bots, default_branch_types, default_configuration_paths, default_test_helpers,
-    default_test_paths, default_trusted_owners,
+    DependencyBoundaryRule, EmptyErrorHandlerRule, EmptyFunctionRule, ExplicitTimerDelayRule,
+    ExplicitWorkflowPermissionsRule, FilenameCaseRule, ForbiddenDependencyRule,
+    FunctionNestingRule, FunctionStatementsRule, HardcodedContainerCredentialsRule, LineLimitRule,
+    ModuleIndependenceRule, NoEmptyTestRule, NoFocusedTestRule, NoInternalImportRule,
+    NoMonolithicJobRule, NoNetworkInUnitTestRule, NoProductionLogRule, NoRandomnessWithoutSeedRule,
+    NoSilencedFailureRule, NoSkippedTestRule, NoSleepInTestRule, NoTestHelperInProductionRule,
+    NoWorkflowCommentsRule, OverprovisionedSecretsRule, ParameterCountRule,
+    PinThirdPartyActionsRule, RestrictedCallRule, RestrictedImportRule, ReturnCountRule, Rules,
+    SecretsInheritRule, Severity, StaleActionRefsRule, TemplateInjectionRule,
+    UnredactedSecretsRule, UntrustedGithubEnvRule, default_bots, default_branch_types,
+    default_test_helpers, default_test_paths, default_trusted_owners,
 };
 
+mod dangerous_apis;
 mod policy;
 mod vocabulary;
 
@@ -307,7 +306,7 @@ fn complexity(rules: &mut Rules) {
 
 fn security(rules: &mut Rules) {
     boundaries(rules);
-    dangerous_apis(rules);
+    dangerous_apis::enable(rules);
 }
 
 fn boundaries(rules: &mut Rules) {
@@ -373,42 +372,6 @@ fn import_boundaries(rules: &mut Rules) {
             only_in: Vec::new(),
             allow_in: Vec::new(),
             sets: Vec::new(),
-        });
-}
-
-fn dangerous_apis(rules: &mut Rules) {
-    let error = Severity::Error;
-
-    rules
-        .no_dynamic_execution
-        .get_or_insert(NoDynamicExecutionRule {
-            severity: error,
-            only_in: Vec::new(),
-            allow_in: Vec::new(),
-        });
-    rules.no_shell_command.get_or_insert(NoShellCommandRule {
-        severity: error,
-        only_in: Vec::new(),
-        allow_in: Vec::new(),
-    });
-    rules
-        .no_insecure_random
-        .get_or_insert(NoInsecureRandomRule {
-            severity: error,
-            only_in: Vec::new(),
-            allow_in: Vec::new(),
-        });
-    rules.no_weak_hash.get_or_insert(NoWeakHashRule {
-        severity: error,
-        only_in: Vec::new(),
-        allow_in: Vec::new(),
-    });
-    rules
-        .direct_environment_read
-        .get_or_insert_with(|| DirectEnvironmentReadRule {
-            severity: error,
-            only_in: Vec::new(),
-            allow_in: default_configuration_paths(),
         });
 }
 

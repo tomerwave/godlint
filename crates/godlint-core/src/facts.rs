@@ -182,6 +182,7 @@ pub struct CallArgument {
     pub name: Option<String>,
     pub literal: Option<String>,
     pub properties: Option<Vec<CallArgument>>,
+    pub elements: Option<Vec<CallArgument>>,
 }
 
 impl CallArgument {

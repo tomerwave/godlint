@@ -64,6 +64,9 @@ pub enum Violation {
     SkippedTest,
     EmptyTest,
     MissingAssertion,
+    OpenerCommand {
+        opener: String,
+    },
     ShellCommand {
         shell: String,
     },
@@ -337,6 +340,7 @@ impl fmt::Display for Violation {
             Self::SkippedTest => formatter.write_str(SKIPPED_TEST),
             Self::EmptyTest => formatter.write_str(EMPTY_TEST),
             Self::MissingAssertion => formatter.write_str(MISSING_ASSERTION),
+            Self::OpenerCommand { opener } => write!(formatter, "`{opener}` {OPENER_COMMAND}"),
             Self::ShellCommand { shell } => write!(formatter, "{shell} {SHELL_COMMAND}"),
             Self::UndeclaredPermissions => formatter.write_str(UNDECLARED_PERMISSIONS),
             Self::InheritedPermissions { job } => inherited(formatter, job),

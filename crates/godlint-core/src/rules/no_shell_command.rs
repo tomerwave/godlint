@@ -5,7 +5,9 @@ use crate::{
     rules::{
         Finding, Reporting, Rule, Violation,
         catalogue::{Catalogue, spelled},
-        collect_ranged, when_configured,
+        collect_ranged,
+        process::{basename, reaches_the_module, receiver_and_member},
+        when_configured,
     },
     source::{Dialect, Language},
 };
@@ -38,19 +40,6 @@ const SHELLS: [&str; 8] = [
     "powershell",
     "pwsh",
 ];
-
-const PROCESS_MODULES: [&str; 6] = [
-    "child_process",
-    "node:child_process",
-    "os",
-    "commands",
-    "subprocess",
-    "os/exec",
-];
-
-const MODULE_RECEIVERS: [&str; 2] = ["child_process", "childProcess"];
-
-const ALIAS_RECEIVERS: [&str; 1] = ["cp"];
 
 pub struct NoShellCommand;
 
@@ -118,45 +107,8 @@ fn launched_go_shell<'call>(call: &'call CallFact, name: &str) -> Option<&'call 
     .filter(|program| SHELLS.contains(&basename(program)))
 }
 
-fn basename(program: &str) -> &str {
-    program.rsplit(['/', '\\']).next().unwrap_or(program)
-}
-
 fn shells_through_the_module(facts: &SourceFacts, language: Language, name: &str) -> bool {
-    let (receiver, member) = name.split_once('.').unwrap_or(("", name));
+    let (receiver, member) = receiver_and_member(name);
 
-    if !IMPORTED.speaks(language, member) {
-        return false;
-    }
-
-    if MODULE_RECEIVERS.contains(&receiver) {
-        return true;
-    }
-
-    (receiver.is_empty() || ALIAS_RECEIVERS.contains(&receiver))
-        && !declares_its_own(facts, member)
-        && imports_a_process_module(facts)
-}
-
-fn declares_its_own(facts: &SourceFacts, name: &str) -> bool {
-    facts
-        .functions()
-        .iter()
-        .any(|function| function.name() == Some(name))
-}
-
-fn is_process_module(module: &str) -> bool {
-    PROCESS_MODULES.contains(&module)
-}
-
-fn imports_a_process_module(facts: &SourceFacts) -> bool {
-    facts
-        .imports()
-        .iter()
-        .any(|import| is_process_module(import.module()))
-        || facts.calls().iter().any(is_process_require)
-}
-
-fn is_process_require(call: &CallFact) -> bool {
-    call.callee() == "require" && call.positional_literal(0).is_some_and(is_process_module)
+    IMPORTED.speaks(language, member) && reaches_the_module(facts, receiver, member)
 }

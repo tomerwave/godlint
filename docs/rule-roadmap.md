@@ -7,8 +7,8 @@ repository intent as code output scales.
 Shipped rules include `reliability/no-control-flow-in-finally`, `reliability/redundant-catch-rethrow`,
 `repository/no-committed-secret-file`, `style/no-commented-code`, and
 `maintainability/no-duplicate-string`, `infra/pulumi-protect-stateful`, `infra/pulumi-unchecked-config`,
-`policy/no-lint-suppression`, `dependencies/exact-versions`, and
-`architecture/no-environment-literal`.
+`policy/no-lint-suppression`, `dependencies/exact-versions`, `architecture/no-environment-literal`,
+and `architecture/no-opener-command`.
 
 It should enforce decisions that need one organization-level policy across Rust,
 JavaScript/TypeScript, and Python. It should not reimplement formatters, compilers, or
@@ -453,6 +453,7 @@ each appears in the list.
 | `architecture/restricted-import` | Shipped | Direct import fact | High | Ban direct imports of internal or risky modules |
 | `architecture/no-internal-import` | Shipped | Direct import fact | High for a hidden segment, medium for a build one | Refuse an import that reaches past a package's public surface |
 | `architecture/dependency-boundary` | Shipped | Import fact plus configured path layers | High | Enforce UI → application → domain → infrastructure direction |
+| `architecture/no-opener-command` | Shipped | Call facts, including the literal elements of an array argument | High | Use a maintained opener library rather than launching `open`/`xdg-open`/`start`; in `recommended@1` |
 | `architecture/module-independence` | Shipped | Import fact plus configured path members | High | Sibling isolation, which a layer order cannot express: a dependency between two members is wrong in both directions rather than one |
 | `architecture/no-environment-literal` | Shipped | Lexical string literals outside comments | High | One environment per build: a literal naming a configured environment, such as `"api.staging.example.com"`; silent until `names` is set; in `recommended@1` |
 | `architecture/no-cycle` | Planned | Repository graph | High | Report the complete cycle edge chain |

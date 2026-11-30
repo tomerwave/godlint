@@ -85,6 +85,15 @@ fn records_a_comment_with_its_kind() {
     assert_eq!(fact.text(), "fn outer() ");
 }
 
+fn argument(name: Option<&str>, literal: &str) -> CallArgument {
+    CallArgument {
+        name: name.map(str::to_owned),
+        literal: Some(literal.to_owned()),
+        properties: None,
+        elements: None,
+    }
+}
+
 #[test]
 fn records_a_lint_attribute() {
     let fact = LintAttributeFact::new(source(), range(3, 8));
@@ -105,18 +114,7 @@ fn records_a_call() {
                 path: "inner".to_owned(),
                 is_macro: false,
             },
-            arguments: vec![
-                CallArgument {
-                    name: None,
-                    literal: Some("1".to_owned()),
-                    properties: None,
-                },
-                CallArgument {
-                    name: Some("flag".to_owned()),
-                    literal: Some("true".to_owned()),
-                    properties: None,
-                },
-            ],
+            arguments: vec![argument(None, "1"), argument(Some("flag"), "true")],
             has_type_arguments: false,
         },
     );

@@ -4,17 +4,18 @@ use tree_sitter::{Language as TreeSitterLanguage, Node, Parser};
 
 use crate::{
     facts::{
-        AccessFact, AssertionFact, AssertionFactDetails, CallArgument, CallFact, CallFactDetails,
-        CallTarget, CommentFact, ConditionFact, ErrorHandlerFact, FinallyFact, FunctionFact,
+        AccessFact, AssertionFact, AssertionFactDetails, CallFact, CallFactDetails, CallTarget,
+        CommentFact, ConditionFact, ErrorHandlerFact, FinallyFact, FunctionFact,
         FunctionFactDetails, FunctionFactError, ImportFact, LintAttributeFact, TestFact,
         TestFactDetails, TestFocus,
     },
     source::{Language, SourceFile, SourceFileError, SourceRange},
 };
 
-use self::vocabulary::{Argument, Focus, Vocabulary};
+use self::vocabulary::{Focus, Vocabulary};
 
 mod annotations;
+mod arguments;
 mod control_flow;
 mod ecmascript;
 mod go;
@@ -383,55 +384,10 @@ fn call_fact(
                 path,
                 is_macro: callee.is_macro,
             },
-            arguments: call_arguments(node, source, vocabulary),
+            arguments: arguments::call_arguments(node, source, vocabulary),
             has_type_arguments: (vocabulary.has_type_arguments)(node),
         },
     )))
-}
-
-fn call_arguments(
-    node: Node<'_>,
-    source: &SourceFile,
-    vocabulary: &Vocabulary,
-) -> Vec<CallArgument> {
-    let Some(arguments) = node.child_by_field_name("arguments") else {
-        return Vec::new();
-    };
-    let mut cursor = arguments.walk();
-
-    arguments
-        .named_children(&mut cursor)
-        .filter(|argument| !argument.is_extra())
-        .filter_map(|argument| call_argument(argument, source, vocabulary))
-        .collect()
-}
-
-fn call_argument(
-    node: Node<'_>,
-    source: &SourceFile,
-    vocabulary: &Vocabulary,
-) -> Option<CallArgument> {
-    (vocabulary.argument)(node).map(|argument| read_argument(argument, source, vocabulary))
-}
-
-fn read_argument(
-    argument: Argument<'_>,
-    source: &SourceFile,
-    vocabulary: &Vocabulary,
-) -> CallArgument {
-    CallArgument {
-        name: argument
-            .name
-            .and_then(|name| source.source().get(name.byte_range()))
-            .map(str::to_owned),
-        literal: (vocabulary.literal)(argument.value, source.source()),
-        properties: (vocabulary.properties)(argument.value).map(|properties| {
-            properties
-                .into_iter()
-                .map(|property| read_argument(property, source, vocabulary))
-                .collect()
-        }),
-    }
 }
 
 fn access_fact(

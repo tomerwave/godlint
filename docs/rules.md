@@ -24,6 +24,7 @@ enforced there.
 | `architecture/module-independence` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/no-environment-literal` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/no-internal-import` | ✓ | ✓ | — | — | — | — |
+| `architecture/no-opener-command` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-call` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `ci/bot-conditions` | — | — | — | — | ✓ | — |
@@ -715,7 +716,32 @@ to the generator. `allow-in` and `only-in` take the manifest's path.
 | `architecture/dependency-boundary` | A dependency that runs against the declared layer order |  |
 | `architecture/module-independence` | A dependency between modules declared independent of each other |  |
 | `architecture/filename-case` | A file name that does not follow the convention for its extension or scope |  |
+| `architecture/no-opener-command` | The operating system's "open this file or URL" command launched as a subprocess — `open`, `xdg-open`, `gnome-open`, `kde-open`, `wslview`, `explorer`, `start`, `gio open`, `rundll32 url.dll` or `cmd /c start` — instead of a maintained opener library. `allow-in` exempts a developer script |  |
 | `architecture/no-environment-literal` | A string literal naming a deployment environment from `names`, such as `"api.staging.example.com"`: one build is given one environment through configuration, so code holds no table of per-environment hosts or keys. Silent until `names` is set; `allow-in` exempts the configuration module that does the mapping |  |
+
+`no-opener-command` exists because opening a file or URL is a solved, per-platform problem: the
+`open` and `opener` crates, the `open` npm package, Python's `webbrowser` and `os.startfile`, and
+Go's `github.com/pkg/browser` each know which command a platform needs, how to quote a path for it,
+and how to detach from it. A hand-rolled `match` over `cfg!(target_os)` gets one of those wrong. It
+reads the program the way `security/no-shell-command` does, by basename with `.exe` and case
+dropped, and from the same calls:
+
+| Language | Read |
+| --- | --- |
+| Rust | `Command::new("…")` by any path; only the program is visible, because the arguments arrive in a chained `.arg` call |
+| Go | `exec.Command` and `exec.CommandContext`, every literal argument |
+| JS/TS | `spawn`, `spawnSync`, `execFile`, `execFileSync` with the program and the literal elements of the argument array; `exec` and `execSync` with the words of the command string; `Bun.spawn` and `Bun.spawnSync` with the argument array |
+| Python | `subprocess.run`, `call`, `check_call`, `check_output` and `Popen` with a list or tuple, or the words of a string; `os.system`, `os.popen`, `subprocess.getoutput` and `getstatusoutput` with the words of the string |
+
+A bare or `cp.`-aliased launcher counts only in a file that imports the process module and does not
+declare a function of that name, exactly as `no-shell-command` decides; `subprocess.` and `os.` name
+the module themselves. `gio`, `rundll32` and `cmd` are openers only with the arguments that make them
+one, so Rust's `Command::new("cmd")` is silent: its arguments are not in the call. A command string
+is read up to its first interpolation, so `` `open ${url}` `` and `f"open {url}"` are read while
+`"open " + url` is not, and a program held in a variable is never read. The language's own `open` —
+Python's builtin, `fs.open`, `File::open`, `os.Open` — and an opener library's `open(url)` are never
+launchers. `exec("xdg-open …")` is reported by `security/no-shell-command` as well, for the shell.
+`recommended@1` enables it at `error`.
 
 `no-internal-import` reads the import path and nothing else, which is honest but has consequences. A
 marker only counts *after* the first segment, so `src/utils` — a path alias to this project's own code —

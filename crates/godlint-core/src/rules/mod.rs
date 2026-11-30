@@ -59,6 +59,7 @@ pub mod no_internal_import;
 pub mod no_lint_suppression;
 pub mod no_monolithic_job;
 pub mod no_network_in_unit_test;
+pub mod no_opener_command;
 pub mod no_production_log;
 pub mod no_randomness_without_seed;
 pub mod no_shell_command;
@@ -71,6 +72,7 @@ pub mod no_workflow_comments;
 pub mod overprovisioned_secrets;
 pub mod parameter_count;
 pub mod pin_third_party_actions;
+mod process;
 pub mod pulumi_protect_stateful;
 pub mod pulumi_unchecked_config;
 pub mod redundant_catch_rethrow;
@@ -456,6 +458,7 @@ const EVALUATORS: &[Evaluator] = &[
     no_production_log::evaluate,
     no_randomness_without_seed::evaluate,
     no_shell_command::evaluate,
+    no_opener_command::evaluate,
     no_skipped_test::evaluate,
     no_test_helper_in_production::evaluate,
     no_sleep_in_test::evaluate,
