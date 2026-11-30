@@ -207,3 +207,32 @@ fn describes_the_environment_it_found() {
          environment through configuration instead."
     );
 }
+
+#[test]
+fn a_template_literal_spans_lines() {
+    assert_eq!(
+        violations("x.ts", "const a = `\n/srv/staging`;\n"),
+        vec![named("\n/srv/staging", "staging")]
+    );
+}
+
+#[test]
+fn an_unterminated_literal_reports_nothing() {
+    assert!(violations("x.ts", "const a = \"staging").is_empty());
+}
+
+#[test]
+fn an_escaped_quote_does_not_end_the_literal() {
+    assert_eq!(
+        violations("x.ts", "const a = \"x\\\"y\";\nconst b = \"staging\";\n"),
+        vec![named("staging", "staging")]
+    );
+}
+
+#[test]
+fn reading_resumes_after_the_closing_quote() {
+    assert_eq!(
+        violations("x.ts", "const hosts = [\"a\", \"staging\"];\n"),
+        vec![named("staging", "staging")]
+    );
+}

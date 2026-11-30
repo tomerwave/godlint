@@ -48,7 +48,7 @@ fn literal_at(
         if bytes[index] == b'\n' && !spans_lines(quote) {
             return None;
         }
-        index += 1 + usize::from(bytes[index] == b'\\');
+        index += width_at(bytes[index]);
     }
     (index < source.len()).then(|| {
         (
@@ -57,4 +57,8 @@ fn literal_at(
             index + 1,
         )
     })
+}
+
+fn width_at(byte: u8) -> usize {
+    if byte == b'\\' { 2 } else { 1 }
 }
