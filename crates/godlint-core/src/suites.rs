@@ -216,6 +216,7 @@ fn workflow_hygiene(rules: &mut Rules) {
 fn maintainability(rules: &mut Rules) {
     size(rules);
     complexity(rules);
+    rules.boolean_arguments.get_or_insert_with(strict);
 }
 
 fn size(rules: &mut Rules) {

@@ -14,11 +14,17 @@ speaks about.
 - `ci/condition-complexity` reports a step or job `if:` that calls `fromJSON` or combines more than
   two `&&`/`||` operators; operators inside quoted strings are not counted. Decide in a step and test
   its output instead. It runs at `error` in `recommended@1`.
+- `maintainability/boolean-arguments` reports a call passing two or more positional `true`/`false`
+  literals, such as `status(true, false)`; pass an enum or named options instead. Keyword arguments,
+  object properties and calls inside Rust macros are not counted. It runs at `error` in
+  `recommended@1`.
 
 ### Internal
 
 - Configuration aliases for severity-only rules move to `config/severity_only.rs`, keeping
   `config/rules.rs` under the file-size limit. Not observable.
+- Call argument facts record whether an argument is a boolean literal, read in `analyzers/arguments.rs`,
+  which keeps `analyzers/mod.rs` under the file-size limit. Not observable on its own.
 
 ## [0.13.0] - 2026-11-28
 

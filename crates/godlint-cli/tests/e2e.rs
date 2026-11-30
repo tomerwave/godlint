@@ -39,6 +39,8 @@ macro_rules! fixture_tests {
 
 fixture_tests! {
     accountable_suppression => "accountable-suppression",
+    boolean_arguments => "boolean-arguments",
+    boolean_arguments_clean => "boolean-arguments-clean",
     bot_conditions => "bot-conditions",
     bot_conditions_clean => "bot-conditions-clean",
     ci_condition_complexity => "ci-condition-complexity",

@@ -193,3 +193,9 @@ pub(crate) fn prefixed_comment(
         .find(|(prefix, _)| text.starts_with(prefix))
         .map(|(_, kind)| *kind)
 }
+
+const BOOLEAN_KINDS: [&str; 3] = ["true", "false", "boolean_literal"];
+
+pub(crate) fn is_boolean_literal(node: Node<'_>) -> bool {
+    BOOLEAN_KINDS.contains(&node.kind())
+}

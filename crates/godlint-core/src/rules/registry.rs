@@ -2,12 +2,13 @@ use crate::{
     config::{Config, Severity},
     rules::{
         Languages, Rule, accountable_suppression::AccountableSuppression,
-        assertion_required::AssertionRequired, bot_conditions::BotConditions,
-        branch_naming::BranchNaming, cognitive_complexity::CognitiveComplexity,
-        condition_complexity::ConditionComplexity, decision_complexity::DecisionComplexity,
-        dependency_boundary::DependencyBoundary, direct_environment_read::DirectEnvironmentRead,
-        empty_error_handler::EmptyErrorHandler, empty_function::EmptyFunction,
-        exact_versions::ExactVersions, explicit_timer_delay::ExplicitTimerDelay,
+        assertion_required::AssertionRequired, boolean_arguments::BooleanArguments,
+        bot_conditions::BotConditions, branch_naming::BranchNaming,
+        cognitive_complexity::CognitiveComplexity, condition_complexity::ConditionComplexity,
+        decision_complexity::DecisionComplexity, dependency_boundary::DependencyBoundary,
+        direct_environment_read::DirectEnvironmentRead, empty_error_handler::EmptyErrorHandler,
+        empty_function::EmptyFunction, exact_versions::ExactVersions,
+        explicit_timer_delay::ExplicitTimerDelay,
         explicit_workflow_permissions::ExplicitWorkflowPermissions, file_size::FileSize,
         filename_case::FilenameCase, forbidden_dependency::ForbiddenDependency,
         frozen_lockfile_install::FrozenLockfileInstall, function_nesting::FunctionNesting,
@@ -72,6 +73,7 @@ registrations! {
     FunctionNesting => function_nesting, true;
     FileSize => file_size, true;
     EmptyFunction => empty_function, true;
+    BooleanArguments => boolean_arguments, true;
     TodoRequiresReference => todo_requires_reference, true;
     ParameterCount => parameter_count, true;
     DecisionComplexity => decision_complexity, true;

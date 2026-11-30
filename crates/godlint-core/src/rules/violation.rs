@@ -143,6 +143,10 @@ pub enum Violation {
     NoControlFlowInFinally,
     RedundantCatchRethrow,
     CommittedSecretFile,
+    BooleanArguments {
+        callee: String,
+        count: usize,
+    },
     ComplexWorkflowCondition {
         expression: String,
     },
@@ -346,6 +350,7 @@ impl fmt::Display for Violation {
             Self::NoControlFlowInFinally => formatter.write_str(NO_CONTROL_FLOW_IN_FINALLY),
             Self::RedundantCatchRethrow => formatter.write_str(REDUNDANT_CATCH_RETHROW),
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
+            Self::BooleanArguments { callee, count } => write!(formatter, "{callee} gets {count} {BOOLEAN_ARGUMENTS}"),
             Self::ComplexWorkflowCondition { expression } => write!(formatter, "\"{expression}\" {COMPLEX_WORKFLOW_CONDITION}"),
             Self::CommentedCode => formatter.write_str(COMMENTED_CODE),
             Self::DuplicateString { value } => write!(formatter, "\"{value}\" {DUPLICATE_STRING}"),

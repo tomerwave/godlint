@@ -54,6 +54,7 @@ UNMUTATED = {
     "crates/godlint-core/src/config/mod.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/rules.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/validate.rs": "#245: configuration validation",
+    "crates/godlint-core/src/config/severity_only.rs": "type aliases; no decision to mutate",
     "crates/godlint-core/src/config/error.rs": "#245: shapes the message a rejected configuration prints",
     "crates/godlint-core/src/repository.rs": "holds repository metadata; the rule and CLI fixtures exercise its only state",
     "crates/godlint-cli/src/report.rs": "#245: decides the JSON, SARIF and annotation shapes three gates parse",

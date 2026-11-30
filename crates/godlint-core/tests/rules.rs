@@ -194,3 +194,6 @@ mod unused_suppression;
 
 #[path = "rules/workflow_condition_complexity.rs"]
 mod workflow_condition_complexity;
+
+#[path = "rules/boolean_arguments.rs"]
+mod boolean_arguments;

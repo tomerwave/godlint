@@ -30,6 +30,10 @@ pub(super) const COMPLEX_WORKFLOW_CONDITION: &str = concat!(
     "decides too much inside an if: (fromJSON or more than two && and || operators); ",
     "compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'."
 );
+pub(super) const BOOLEAN_ARGUMENTS: &str = concat!(
+    "bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum ",
+    "or named options instead, such as status(Verbosity::Quiet, Colour::Off)."
+);
 pub(super) const COMMENTED_CODE: &str =
     "This comment appears to be disabled source code; delete it or restore it as executable code.";
 pub(super) const DUPLICATE_STRING: &str =

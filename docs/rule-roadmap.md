@@ -205,6 +205,7 @@ thresholds are not listed per rule: a repository adopts them through a suite, an
 | `maintainability/function-nesting` | Shipped | High | All eleven supported extensions | `max-depth` |
 | `maintainability/file-size` | Shipped | High | All eleven supported extensions | `max-lines`, blank/comment policy |
 | `maintainability/empty-function` | Shipped | High | All eleven supported extensions except `.pyi` interface stubs | `allow-names` |
+| `maintainability/boolean-arguments` | Shipped | High | All eleven supported extensions | Severity only; two or more bare boolean literals in one call |
 | `policy/todo-requires-reference` | Shipped | High | All comment syntaxes and Python docstrings | `markers`, `reference-prefixes` |
 | `style/no-comments` | Shipped | High, but opinionated | All comment syntaxes and Python docstrings | `allow-doc-comments` |
 | `policy/accountable-suppression` | Shipped | High | All comment syntaxes and Python docstrings | `require-owner`, `require-expiry` |

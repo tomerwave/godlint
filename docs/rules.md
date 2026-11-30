@@ -52,6 +52,7 @@ enforced there.
 | `reliability/no-control-flow-in-finally` | ✓ | ✓ | — | — | — | — |
 | `reliability/redundant-catch-rethrow` | ✓ | ✓ | — | — | — | — |
 | `logging/no-production-log` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `maintainability/boolean-arguments` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/cognitive-complexity` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/condition-complexity` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/decision-complexity` | ✓ | ✓ | ✓ | ✓ | — | — |
@@ -123,6 +124,21 @@ fails, and so does a fixture reporting a rule in a dialect the rule says it does
 | `maintainability/return-count` | Exit paths from a function, explicit or implicit |  |
 | `maintainability/function-statements` | Statements in a function |  |
 | `maintainability/empty-function` | Function bodies that appear unintentionally empty |  |
+| `maintainability/boolean-arguments` | Calls passing two or more bare `true`/`false` literals |  |
+
+`boolean-arguments` reports a call that passes two or more positional boolean literals, such as
+`status(true, false)`. At the call site a reader cannot tell which flag is which without opening the
+function. Give each choice a name instead, with an enum or a named option:
+
+```ts
+status(Verbosity.Quiet, Colour.Off);
+status({ verbose: false, colour: false });
+```
+
+Python keyword arguments (`status(verbose=True, colour=False)`) and object properties are named, so
+they do not count, and a single boolean is allowed. Godlint reads the call, not the declaration, so
+the rule cannot see what the function takes; two bare literals in one call is the decidable form.
+A call inside a Rust macro invocation such as `assert_eq!` is not parsed, so it is not reported.
 
 `decision-complexity` counts a `match` or `switch` once rather than once per arm, and a guard on an
 arm counts. `function-statements` counts through nested blocks but not into nested functions.

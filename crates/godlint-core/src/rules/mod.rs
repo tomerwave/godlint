@@ -12,6 +12,7 @@ use crate::{
 
 pub mod accountable_suppression;
 pub mod assertion_required;
+pub mod boolean_arguments;
 pub mod bot_conditions;
 pub mod branch_naming;
 mod catalogue;
@@ -460,6 +461,7 @@ const EVALUATORS: &[Evaluator] = &[
     module_independence::evaluate,
     forbidden_dependency::evaluate,
     filename_case::evaluate,
+    boolean_arguments::evaluate,
 ];
 
 pub fn evaluate(input: Evaluation<'_>, config: &Config, today: Date) -> Vec<Finding> {

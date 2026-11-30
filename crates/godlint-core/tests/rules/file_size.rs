@@ -5,14 +5,22 @@ use godlint_core::{
 
 use super::support::{file_limits, limit};
 
-fn configuration(max_lines: u32, skip_blank_lines: bool, skip_comments: bool) -> LineLimitRule {
+fn configuration(max_lines: u32) -> LineLimitRule {
     LineLimitRule {
         severity: Severity::Error,
         only_in: Vec::new(),
         allow_in: Vec::new(),
         max_lines: limit(max_lines),
-        skip_blank_lines,
-        skip_comments,
+        skip_blank_lines: true,
+        skip_comments: true,
+    }
+}
+
+fn counting_every_line(max_lines: u32) -> LineLimitRule {
+    LineLimitRule {
+        skip_blank_lines: false,
+        skip_comments: false,
+        ..configuration(max_lines)
     }
 }
 
@@ -27,7 +35,7 @@ fn reports_a_file_over_its_limit() {
         violations(
             "src/example.rs",
             "// detail\n\nfn example() {\n    run();\n}",
-            &configuration(2, true, true)
+            &configuration(2)
         ),
         vec![Violation::limit(Metric::FileLines, 3, 2)]
     );
@@ -39,7 +47,7 @@ fn accepts_a_file_at_its_limit() {
         violations(
             "src/example.rs",
             "// detail\n\nfn example() {\n    run();\n}",
-            &configuration(3, true, true)
+            &configuration(3)
         )
         .is_empty()
     );
@@ -49,9 +57,9 @@ fn accepts_a_file_at_its_limit() {
 fn applies_comment_and_blank_line_configuration() {
     let source = "# detail\n\ndef example():\n    run()\n";
 
-    assert!(violations("src/example.py", source, &configuration(2, true, true)).is_empty());
+    assert!(violations("src/example.py", source, &configuration(2)).is_empty());
     assert_eq!(
-        violations("src/example.py", source, &configuration(2, false, false)),
+        violations("src/example.py", source, &counting_every_line(2)),
         vec![Violation::limit(Metric::FileLines, 4, 2)]
     );
 }
@@ -61,12 +69,12 @@ fn ignores_a_byte_order_mark() {
     let plain = violations(
         "src/plain.rs",
         "// detail\nfn example() {}\n",
-        &configuration(1, true, true),
+        &configuration(1),
     );
     let marked = violations(
         "src/marked.rs",
         "\u{feff}// detail\nfn example() {}\n",
-        &configuration(1, true, true),
+        &configuration(1),
     );
 
     assert_eq!(plain, marked);
@@ -82,7 +90,7 @@ fn counts_line_endings_consistently() {
 
     for (path, source) in cases {
         assert_eq!(
-            violations(path, source, &configuration(1, true, true)),
+            violations(path, source, &configuration(1)),
             vec![Violation::limit(Metric::FileLines, 2, 1)],
             "{path}"
         );
