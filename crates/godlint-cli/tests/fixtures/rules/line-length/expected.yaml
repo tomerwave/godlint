@@ -3,5 +3,6 @@ exit-code: 1
 stdout: |
   .github/workflows/ci.yml:11:1: error[ci/line-length] Line has 110 characters (max 100); break it up, or name a part of it in a variable.
   compose.yaml:4:1: error[repository/line-length] Line has 103 characters (max 100); break it up, or name a part of it in a variable.
+  notes.yaml:1:1: error[repository/line-length] Line has 108 characters (max 100); break it up, or name a part of it in a variable.
   scripts/deploy.sh:2:1: error[repository/line-length] Line has 101 characters (max 100); break it up, or name a part of it in a variable.
 stderr: ""

@@ -7,6 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [Unreleased]
+
+### Changed
+
+- `repository/line-length` and `ci/line-length` allow a line that holds one value nothing can break:
+  an encrypted secret, a digest, a URL or a pinned action, optionally after a list `-` and a `key:`
+  and before a one-word comment such as `# v6.1.0`. Pulumi rewrites its encrypted stack values on
+  every update, so wrapping them by hand never sticks, and a pinned action cannot be split at all.
+
 ## [0.14.0] - 2026-12-01
 
 ### Added
