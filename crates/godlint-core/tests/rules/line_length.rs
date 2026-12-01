@@ -22,7 +22,7 @@ fn reported(path: &str, text: &str) -> Vec<(usize, Violation)> {
 }
 
 fn line(length: usize) -> String {
-    "x".repeat(length)
+    "run ".repeat(length).chars().take(length).collect()
 }
 
 #[test]
@@ -63,5 +63,50 @@ fn every_long_line_is_reported_on_its_own_line() {
             (1, Violation::LongLine { length: 120 }),
             (3, Violation::LongLine { length: 105 }),
         ]
+    );
+}
+
+#[test]
+fn an_encrypted_value_that_cannot_be_wrapped_is_allowed() {
+    let secret = format!("    secure: v1:{}", "Q".repeat(120));
+    let key = format!("encryptedkey: {}", "A".repeat(200));
+
+    assert!(reported("Pulumi.staging.yaml", &format!("{secret}\n{key}\n")).is_empty());
+}
+
+#[test]
+fn a_long_url_or_digest_on_its_own_is_allowed() {
+    let url = format!("  homepage: https://example.com/{}", "path/".repeat(25));
+    let digest = format!("  - image@sha256:{}", "a".repeat(100));
+
+    assert!(reported("compose.yaml", &format!("{url}\n{digest}\n")).is_empty());
+}
+
+#[test]
+fn a_pinned_action_with_a_version_comment_is_allowed() {
+    let pin = format!("      - uses: owner/action@{} # v6.1.0", "a".repeat(80));
+
+    assert!(reported("action.yml", &pin).is_empty());
+}
+
+#[test]
+fn a_long_value_with_words_around_it_is_still_reported() {
+    let command = format!("aws s3 cp {} s3://bucket/key --sse aws:kms", "a".repeat(80));
+    let length = command.chars().count();
+
+    assert_eq!(
+        reported("deploy.sh", &command),
+        vec![(1, Violation::LongLine { length })]
+    );
+}
+
+#[test]
+fn a_long_comment_after_a_value_is_still_reported() {
+    let line = format!("key: value # {}", "explain the setting ".repeat(5));
+    let length = line.chars().count();
+
+    assert_eq!(
+        reported("compose.yaml", &line),
+        vec![(1, Violation::LongLine { length })]
     );
 }

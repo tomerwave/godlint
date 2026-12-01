@@ -1,0 +1,6 @@
+config:
+  app:token:
+    secure: v1:Qk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9hQk9h
+  app:homepage: https://example.com/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/docs/
+  app:image: example/web@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+encryptedkey: AQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhxAQICAHhx

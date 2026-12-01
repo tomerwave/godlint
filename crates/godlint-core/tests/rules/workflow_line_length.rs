@@ -31,7 +31,7 @@ fn a_long_workflow_line_is_reported() {
         workflow_line_length::WorkflowLineLength::ID,
         "ci/line-length"
     );
-    let script = "x".repeat(95);
+    let script = "make ".repeat(19);
 
     assert_eq!(
         reported(&workflow_running(&script)),

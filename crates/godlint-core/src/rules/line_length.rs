@@ -28,6 +28,35 @@ pub fn evaluate(repository: &RepositoryFacts, config: &Config) -> Vec<Finding> {
 
 pub(crate) fn long_line(line: &str) -> Option<Violation> {
     let length = line.chars().count();
+    let breakable = !is_one_unbreakable_value(line);
 
-    (length > MAX_LINE_LENGTH).then_some(Violation::LongLine { length })
+    (length > MAX_LINE_LENGTH && breakable).then_some(Violation::LongLine { length })
+}
+
+fn is_one_unbreakable_value(line: &str) -> bool {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    let value = without_version_comment(without_key(without_list_dash(&words)));
+
+    value.len() == 1
+}
+
+fn without_list_dash<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
+    match words {
+        ["-", rest @ ..] => rest,
+        _ => words,
+    }
+}
+
+fn without_key<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
+    match words {
+        [key, value @ ..] if key.ends_with(':') && !value.is_empty() => value,
+        _ => words,
+    }
+}
+
+fn without_version_comment<'a>(words: &'a [&'a str]) -> &'a [&'a str] {
+    match words {
+        [value @ .., "#", _] => value,
+        _ => words,
+    }
 }

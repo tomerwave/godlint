@@ -901,6 +901,16 @@ gh release download --repo example/tool --pattern "$archive" \
   --dir /tmp/install --clobber
 ```
 
+A line that holds one value nothing can break is allowed at any length: an encrypted secret, a
+digest, a URL or a pinned action. Such a line is one whitespace-free value, optionally after a list
+`-` and a `key:`, and optionally followed by a one-word comment such as `# v6.1.0`. Any other word
+on the line — a command, a flag, a longer comment — means it can be broken, and it is reported:
+
+```yaml
+    secure: v1:9WncIZpFMSSZ2joU:LmIroRb3Z0fBNcapkd5mHvvICvs2GeDcCmJZFDqQx0YmKcbPEUr4R2N6uwgWdJT1
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10a07a9e2cbcf10cafcb0f466 # v6.1.0
+```
+
 `no-shellcheck-disable` is the shell counterpart of not suppressing a lint: the warning ShellCheck
 gives is almost always a real word-splitting or quoting bug, and the fix is short. A directive
 counts when a comment line starts with `shellcheck` and sets `disable=`; `source=` and `shell=` are
