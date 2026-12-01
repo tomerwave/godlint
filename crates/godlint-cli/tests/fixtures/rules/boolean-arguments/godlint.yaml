@@ -1,0 +1,7 @@
+version: 1
+
+rules:
+  maintainability/boolean-arguments:
+    severity: error
+    allow-in:
+      - "**/excluded.*"

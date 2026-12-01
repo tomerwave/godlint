@@ -57,6 +57,8 @@ UNMUTATED = {
     "crates/godlint-core/src/config/adr.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/suppression_rules.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/validate.rs": "#245: configuration validation",
+    "crates/godlint-core/src/config/severity_only.rs": "type aliases; no decision to mutate",
+    "crates/godlint-core/src/suites/readability.rs": "#245: decides what recommended@1 enables",
     "crates/godlint-core/src/config/error.rs": "#245: shapes the message a rejected configuration prints",
     "crates/godlint-core/src/config/vocabulary.rs": "#245: configuration parsing",
     "crates/godlint-core/src/suites/dangerous_apis.rs": "#245: decides what recommended@1 enables, and at what severity",
@@ -291,9 +293,15 @@ def reported_dialects() -> dict[str, set[str]]:
 
             path, identifier = match.groups()
             name = path.rsplit("/", 1)[-1]
+            extension = name.rsplit(".", 1)[-1]
+            in_workflows = path.startswith(f"{WORKFLOWS}/") or "/.github/workflows/" in path
             dialect = (
                 "Repository"
-                if path == "<branch>" or name.endswith(".md") or name in {"Cargo.toml", "package.json", "pyproject.toml", ".env", ".env.local", ".env.production", "credentials.json", "gcloud_credentials.json", "application_default_credentials.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"} or name.endswith((".pem", ".key", ".p12"))
+                if path == "<branch>"
+                or name.endswith(".md")
+                or extension in {"sh", "bash"}
+                or (extension in {"yml", "yaml"} and not in_workflows)
+                or name in {"Cargo.toml", "package.json", "pyproject.toml", ".env", ".env.local", ".env.production", "credentials.json", "gcloud_credentials.json", "application_default_credentials.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"} or name.endswith((".pem", ".key", ".p12"))
                 else DIALECTS.get(path.rsplit(".", 1)[-1])
             )
             if dialect is not None:

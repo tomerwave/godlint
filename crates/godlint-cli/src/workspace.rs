@@ -161,6 +161,10 @@ fn repository(root: &Path, excludes: &[String]) -> Result<RepositoryFacts, Strin
         .into_iter()
         .filter(|file| !excluded(excludes, file.path_text()))
         .collect();
+    let scripts_and_yaml = RepositoryFacts::read_scripts_and_yaml(root)
+        .into_iter()
+        .filter(|file| !excluded(excludes, file.path_text()))
+        .collect();
     let dependency_specs = RepositoryFacts::read_dependency_specs(root)
         .into_iter()
         .filter(|fact| !excluded(excludes, fact.file().path_text()))
@@ -169,6 +173,7 @@ fn repository(root: &Path, excludes: &[String]) -> Result<RepositoryFacts, Strin
     Ok(RepositoryFacts::new(branch)
         .with_version_drifts(drifts)
         .with_secret_files(secret_files)
+        .with_scripts_and_yaml(scripts_and_yaml)
         .with_dependency_specs(dependency_specs))
 }
 

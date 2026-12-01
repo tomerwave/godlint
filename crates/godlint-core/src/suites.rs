@@ -18,6 +18,7 @@ use crate::config::{
 
 mod dangerous_apis;
 mod policy;
+mod readability;
 mod vocabulary;
 
 use policy::policy;
@@ -57,6 +58,7 @@ fn recommended(rules: &mut Rules) {
     git_policy(rules);
     dependencies(rules);
     continuous_integration(rules);
+    readability::enable(rules);
     vocabulary::project_vocabulary(rules);
 }
 

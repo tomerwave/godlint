@@ -1,0 +1,9 @@
+exit-code: 1
+
+stdout: |
+  src/billing/invoice.spec.js:1:1: error[testing/no-test-in-source] This test lives inside a src/ folder; move it to a tests/ folder so source holds only shipped code and the test exercises the public interface.
+  src/billing/invoice.test.ts:1:1: error[testing/no-test-in-source] This test lives inside a src/ folder; move it to a tests/ folder so source holds only shipped code and the test exercises the public interface.
+  src/billing/invoice_test.py:1:1: error[testing/no-test-in-source] This test lives inside a src/ folder; move it to a tests/ folder so source holds only shipped code and the test exercises the public interface.
+  src/billing/test_invoice.py:1:1: error[testing/no-test-in-source] This test lives inside a src/ folder; move it to a tests/ folder so source holds only shipped code and the test exercises the public interface.
+  src/parser.rs:10:5: error[testing/no-test-in-source] This test lives inside a src/ folder; move it to a tests/ folder so source holds only shipped code and the test exercises the public interface.
+stderr: ""

@@ -6,12 +6,16 @@ use std::{
 use crate::{
     analyzers::manifest,
     facts::{BaseFileFact, DependencySpecFact},
-    generated::Attributes,
+    generated::{Attributes, declares_generated},
     paths,
-    source::{SourceRange, TextFile},
+    source::{SourceRange, TextFile, Workflow},
 };
 
 const PACKAGE_MANIFEST: &str = "package.json";
+
+const SCRIPT_AND_YAML_EXTENSIONS: [&str; 4] = ["sh", "bash", "yml", "yaml"];
+
+const GENERATED_YAML: [&str; 1] = ["pnpm-lock.yaml"];
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VersionDriftFact {
@@ -56,6 +60,7 @@ pub struct RepositoryFacts {
     branch: Option<TextFile>,
     version_drifts: Vec<VersionDriftFact>,
     secret_files: Vec<TextFile>,
+    scripts_and_yaml: Vec<TextFile>,
     dependency_specs: Vec<DependencySpecFact>,
     base_files: Vec<BaseFileFact>,
 }
@@ -66,6 +71,7 @@ impl RepositoryFacts {
             branch,
             version_drifts: Vec::new(),
             secret_files: Vec::new(),
+            scripts_and_yaml: Vec::new(),
             dependency_specs: Vec::new(),
             base_files: Vec::new(),
         }
@@ -91,6 +97,15 @@ impl RepositoryFacts {
 
     pub fn secret_files(&self) -> &[TextFile] {
         &self.secret_files
+    }
+
+    pub fn with_scripts_and_yaml(mut self, scripts_and_yaml: Vec<TextFile>) -> Self {
+        self.scripts_and_yaml = scripts_and_yaml;
+        self
+    }
+
+    pub fn scripts_and_yaml(&self) -> &[TextFile] {
+        &self.scripts_and_yaml
     }
 
     pub fn with_dependency_specs(mut self, dependency_specs: Vec<DependencySpecFact>) -> Self {
@@ -139,7 +154,20 @@ impl RepositoryFacts {
 
     pub fn read_secret_files(root: &Path) -> Vec<TextFile> {
         let mut files = Vec::new();
-        collect_secret_files(root, root, &mut files);
+        collect_files(root, root, is_secret_filename, &mut files);
+        files
+    }
+
+    pub fn read_scripts_and_yaml(root: &Path) -> Vec<TextFile> {
+        let mut files = Vec::new();
+        collect_files(root, root, is_script_or_yaml, &mut files);
+        let paths: Vec<PathBuf> = files.iter().map(|file| root.join(file.path())).collect();
+        let attributes = Attributes::read(root, &paths);
+
+        files.retain(|file| {
+            !declares_generated(file.text()) && !attributes.marks_generated(file.path())
+        });
+        files.sort_by(|left, right| left.path().cmp(right.path()));
         files
     }
 
@@ -188,35 +216,46 @@ fn collect_package_manifest_directory(path: &Path, manifests: &mut Vec<PathBuf>)
     }
 }
 
-fn collect_secret_files(root: &Path, directory: &Path, files: &mut Vec<TextFile>) {
+type Wanted = fn(&Path) -> bool;
+
+fn collect_files(root: &Path, directory: &Path, wanted: Wanted, files: &mut Vec<TextFile>) {
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
     for entry in entries.flatten() {
-        let path = entry.path();
-        collect_secret_entry(root, &path, files);
+        collect_file_entry(root, &entry.path(), wanted, files);
     }
 }
 
-fn collect_secret_entry(root: &Path, path: &Path, files: &mut Vec<TextFile>) {
+fn collect_file_entry(root: &Path, path: &Path, wanted: Wanted, files: &mut Vec<TextFile>) {
     if path.is_dir() {
-        return collect_secret_directory(root, path, files);
+        return collect_file_directory(root, path, wanted, files);
     }
-    if is_secret_filename(path) {
-        add_secret_file(root, path, files);
+    if wanted(path) {
+        files.extend(read_text_file(root, path));
     }
 }
 
-fn collect_secret_directory(root: &Path, path: &Path, files: &mut Vec<TextFile>) {
+fn collect_file_directory(root: &Path, path: &Path, wanted: Wanted, files: &mut Vec<TextFile>) {
     if !ignored_directory(path) {
-        collect_secret_files(root, path, files);
+        collect_files(root, path, wanted, files);
     }
 }
 
-fn add_secret_file(root: &Path, path: &Path, files: &mut Vec<TextFile>) {
-    if let Some(file) = read_text_file(root, path) {
-        files.push(file);
-    }
+fn is_script_or_yaml(path: &Path) -> bool {
+    let extension = path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .unwrap_or_default();
+
+    let name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+
+    SCRIPT_AND_YAML_EXTENSIONS.contains(&extension)
+        && !GENERATED_YAML.contains(&name)
+        && !Workflow::names(path)
 }
 
 fn is_secret_filename(path: &Path) -> bool {

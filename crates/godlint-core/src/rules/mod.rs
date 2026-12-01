@@ -7,12 +7,13 @@ use crate::{
     facts::{CommentFact, FunctionFact},
     repository::RepositoryFacts,
     source::{SourceFile, SourceRange, TextFile},
-    suppression::{self, Suppression},
+    suppression,
 };
 
 pub mod accepted_adr_immutable;
 pub mod accountable_suppression;
 pub mod assertion_required;
+pub mod boolean_arguments;
 pub mod bot_conditions;
 pub mod branch_naming;
 mod catalogue;
@@ -39,6 +40,8 @@ pub mod hardcoded_container_credentials;
 pub mod languages;
 mod lexical;
 mod line_count;
+pub mod line_length;
+mod lines;
 pub mod lockfile_version_drift;
 mod metric;
 pub mod module_independence;
@@ -63,10 +66,12 @@ pub mod no_opener_command;
 pub mod no_production_log;
 pub mod no_randomness_without_seed;
 pub mod no_shell_command;
+pub mod no_shellcheck_disable;
 pub mod no_silenced_failure;
 pub mod no_skipped_test;
 pub mod no_sleep_in_test;
 pub mod no_test_helper_in_production;
+pub mod no_test_in_source;
 pub mod no_weak_hash;
 pub mod no_workflow_comments;
 pub mod overprovisioned_secrets;
@@ -95,13 +100,17 @@ pub mod return_count;
 pub mod secrets_inherit;
 pub mod stale_action_refs;
 mod suppression_defect;
+mod suppression_rule;
 pub mod template_injection;
 pub mod todo_requires_reference;
 pub mod unredacted_secrets;
 pub mod untrusted_github_env;
 pub mod unused_suppression;
 mod workflow_condition;
+pub mod workflow_condition_complexity;
 mod workflow_expression;
+pub mod workflow_line_length;
+pub mod workflow_no_shellcheck_disable;
 
 pub use languages::{Absence, Languages};
 pub use metric::Metric;
@@ -110,6 +119,7 @@ pub use registry::{
     rule_languages,
 };
 pub use suppression_defect::SuppressionDefect;
+pub use suppression_rule::{SuppressionRule, evaluate_suppression_rule};
 pub use violation::Violation;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -182,35 +192,6 @@ pub trait FileLimitRule: Rule {
 
 pub trait FileRule: Rule {
     fn check(source: &SourceFile, configuration: &Self::Configuration) -> Option<Violation>;
-}
-
-pub trait SuppressionRule: Rule {
-    fn check(
-        suppression: &Suppression,
-        configuration: &Self::Configuration,
-        today: Date,
-    ) -> Vec<Violation>;
-}
-
-pub fn evaluate_suppression_rule<R: SuppressionRule>(
-    suppressions: &[Suppression],
-    configuration: &R::Configuration,
-    today: Date,
-) -> Vec<Finding> {
-    report(
-        Reporting::of::<R>(configuration),
-        suppressions.iter().flat_map(move |suppression| {
-            R::check(suppression, configuration, today)
-                .into_iter()
-                .map(move |violation| {
-                    (
-                        suppression.source().text_file(),
-                        suppression.range(),
-                        violation,
-                    )
-                })
-        }),
-    )
 }
 
 pub fn evaluate_function_rule<R: FunctionRule>(
@@ -412,6 +393,9 @@ const WORKFLOW_EVALUATORS: &[WorkflowEvaluator] = &[
     no_silenced_failure::evaluate,
     unredacted_secrets::evaluate,
     untrusted_github_env::evaluate,
+    workflow_condition_complexity::evaluate,
+    workflow_line_length::evaluate,
+    workflow_no_shellcheck_disable::evaluate,
 ];
 
 const REPOSITORY_EVALUATORS: &[RepositoryEvaluator] = &[
@@ -420,6 +404,8 @@ const REPOSITORY_EVALUATORS: &[RepositoryEvaluator] = &[
     lockfile_version_drift::evaluate,
     exact_versions::evaluate,
     no_committed_secret_file::evaluate,
+    line_length::evaluate,
+    no_shellcheck_disable::evaluate,
 ];
 
 const EVALUATORS: &[Evaluator] = &[
@@ -468,6 +454,8 @@ const EVALUATORS: &[Evaluator] = &[
     module_independence::evaluate,
     forbidden_dependency::evaluate,
     filename_case::evaluate,
+    boolean_arguments::evaluate,
+    no_test_in_source::evaluate,
 ];
 
 pub fn evaluate(input: Evaluation<'_>, config: &Config, today: Date) -> Vec<Finding> {

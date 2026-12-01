@@ -8,7 +8,8 @@ Shipped rules include `reliability/no-control-flow-in-finally`, `reliability/red
 `repository/no-committed-secret-file`, `style/no-commented-code`, and
 `maintainability/no-duplicate-string`, `infra/pulumi-protect-stateful`, `infra/pulumi-unchecked-config`,
 `policy/no-lint-suppression`, `dependencies/exact-versions`, `architecture/no-environment-literal`,
-and `architecture/no-opener-command`.
+`architecture/no-opener-command`, and the line-based `repository/line-length` and
+`repository/no-shellcheck-disable`, which read shell scripts and non-workflow YAML.
 
 It should enforce decisions that need one organization-level policy across Rust,
 JavaScript/TypeScript, and Python. It should not reimplement formatters, compilers, or
@@ -206,6 +207,7 @@ thresholds are not listed per rule: a repository adopts them through a suite, an
 | `maintainability/function-nesting` | Shipped | High | All eleven supported extensions | `max-depth` |
 | `maintainability/file-size` | Shipped | High | All eleven supported extensions | `max-lines`, blank/comment policy |
 | `maintainability/empty-function` | Shipped | High | All eleven supported extensions except `.pyi` interface stubs | `allow-names` |
+| `maintainability/boolean-arguments` | Shipped | High | All eleven supported extensions | Severity only; two or more bare boolean literals in one call |
 | `policy/todo-requires-reference` | Shipped | High | All comment syntaxes and Python docstrings | `markers`, `reference-prefixes` |
 | `style/no-comments` | Shipped | High, but opinionated | All comment syntaxes and Python docstrings | `allow-doc-comments` |
 | `policy/accountable-suppression` | Shipped | High | All comment syntaxes and Python docstrings | `require-owner`, `require-expiry` |
@@ -321,6 +323,7 @@ semantic capability exists.
 | `testing/no-network-in-unit-test` | Shipped | High | Client catalogue scoped to calls inside a test, in a declared unit path | Refuse a unit test that reaches the network |
 | `testing/assertion-required` | Shipped | Medium | Assertion facts counted per test, capped at warning | Ask a test to state what it checks |
 | `testing/no-test-helper-in-production` | Shipped | High | Local import naming a test-tree segment, from a file that is not a test | Keep test scaffolding out of what ships |
+| `testing/no-test-in-source` | Shipped | High | Test file name or Rust `#[test]` under a `src` segment | Keep tests in a separate `tests/` folder |
 | `security/no-weak-hash` | Shipped | High | Direct callee match, plus a literal algorithm argument to a hash factory | Require a collision-resistant hash where collision resistance matters |
 | `reliability/explicit-timer-delay` | Shipped | High | Direct JavaScript/TypeScript timer calls with fewer than two arguments | Require an intentional delay value |
 | `logging/no-production-log` | Shipped | High | Direct logging callee match | Ban debug logging outside approved paths |
@@ -541,6 +544,9 @@ to a run step, which is what `ci/no-pull-request-target-checkout` would need.
 | `ci/require-concurrency-cancel` | Planned | Workflow fact | Medium | Which triggers must cancel in progress |
 | `ci/template-injection` | Shipped | Step and expression facts | High | `allow-in` path globs |
 | `ci/bot-conditions` | Shipped | Step, job and expression facts | High | `bots`, defaulting to three common identities |
+| `ci/condition-complexity` | Shipped | Step and job condition facts | High | Severity only; more than two `&&`/`\|\|` or any `fromJSON` |
+| `ci/line-length` | Shipped | Workflow text | High | Severity only; 100 characters |
+| `ci/no-shellcheck-disable` | Shipped | Workflow text | High | Severity only |
 | `ci/secrets-inherit` | Shipped | Job fact | High | `allow-in` path globs |
 | `ci/overprovisioned-secrets` | Shipped | Step, setting and expression facts | High | Severity only |
 | `ci/unredacted-secrets` | Shipped | Step and expression facts | High | Severity only |

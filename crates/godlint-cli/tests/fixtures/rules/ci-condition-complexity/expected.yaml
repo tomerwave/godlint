@@ -1,0 +1,9 @@
+exit-code: 1
+
+stdout: |
+  .github/workflows/report.yml:8:9: error[ci/condition-complexity] "github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.forced && github.repository_owner == 'acme'" decides too much inside an if: (fromJSON or more than two && and || operators); compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'.
+  .github/workflows/report.yml:11:13: error[ci/condition-complexity] "contains(fromJSON('["main", "release"]'), github.ref_name)" decides too much inside an if: (fromJSON or more than two && and || operators); compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'.
+  .github/workflows/report.yml:13:13: error[ci/condition-complexity] "fromJson(needs.plan.outputs.matrix).deploy" decides too much inside an if: (fromJSON or more than two && and || operators); compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'.
+  .github/workflows/report.yml:15:13: error[ci/condition-complexity] "success() || failure() || cancelled() || github.event_name == 'release'" decides too much inside an if: (fromJSON or more than two && and || operators); compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'.
+  .github/workflows/report.yml:18:9: error[ci/condition-complexity] "github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'release'" decides too much inside an if: (fromJSON or more than two && and || operators); compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'.
+stderr: ""

@@ -1,0 +1,7 @@
+version: 1
+
+rules:
+  testing/no-test-in-source:
+    severity: error
+    allow-in:
+      - src/legacy/**

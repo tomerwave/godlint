@@ -28,6 +28,9 @@ enforced there.
 | `architecture/restricted-call` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `ci/bot-conditions` | — | — | — | — | ✓ | — |
+| `ci/condition-complexity` | — | — | — | — | ✓ | — |
+| `ci/line-length` | — | — | — | — | ✓ | — |
+| `ci/no-shellcheck-disable` | — | — | — | — | ✓ | — |
 | `ci/explicit-workflow-permissions` | — | — | — | — | ✓ | — |
 | `ci/hardcoded-container-credentials` | — | — | — | — | ✓ | — |
 | `ci/no-comments` | — | — | — | — | ✓ | — |
@@ -49,11 +52,14 @@ enforced there.
 | `dependencies/lockfile-version-drift` | — | — | — | — | — | ✓ |
 | `dependencies/exact-versions` | — | — | — | — | — | ✓ |
 | `repository/no-committed-secret-file` | — | — | — | — | — | ✓ |
+| `repository/line-length` | — | — | — | — | — | ✓ |
+| `repository/no-shellcheck-disable` | — | — | — | — | — | ✓ |
 | `style/no-commented-code` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/no-duplicate-string` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `reliability/no-control-flow-in-finally` | ✓ | ✓ | — | — | — | — |
 | `reliability/redundant-catch-rethrow` | ✓ | ✓ | — | — | — | — |
 | `logging/no-production-log` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `maintainability/boolean-arguments` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/cognitive-complexity` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/condition-complexity` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `maintainability/decision-complexity` | ✓ | ✓ | ✓ | ✓ | — | — |
@@ -86,6 +92,7 @@ enforced there.
 | `testing/no-skipped-test` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `testing/no-sleep-in-test` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `testing/no-test-helper-in-production` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `testing/no-test-in-source` | ✓ | ✓ | ✓ | — | — | — |
 
 The `Workflow` and `Repository` columns are subjects rather than programming languages. A workflow has
 no functions or imports; repository facts have neither source nor workflow syntax. Every rule reads one
@@ -126,6 +133,21 @@ fails, and so does a fixture reporting a rule in a dialect the rule says it does
 | `maintainability/return-count` | Exit paths from a function, explicit or implicit |  |
 | `maintainability/function-statements` | Statements in a function |  |
 | `maintainability/empty-function` | Function bodies that appear unintentionally empty |  |
+| `maintainability/boolean-arguments` | Calls passing two or more bare `true`/`false` literals |  |
+
+`boolean-arguments` reports a call that passes two or more positional boolean literals, such as
+`status(true, false)`. At the call site a reader cannot tell which flag is which without opening the
+function. Give each choice a name instead, with an enum or a named option:
+
+```ts
+status(Verbosity.Quiet, Colour.Off);
+status({ verbose: false, colour: false });
+```
+
+Python keyword arguments (`status(verbose=True, colour=False)`) and object properties are named, so
+they do not count, and a single boolean is allowed. Godlint reads the call, not the declaration, so
+the rule cannot see what the function takes; two bare literals in one call is the decidable form.
+A call inside a Rust macro invocation such as `assert_eq!` is not parsed, so it is not reported.
 
 `decision-complexity` counts a `match` or `switch` once rather than once per arm, and a guard on an
 arm counts. `function-statements` counts through nested blocks but not into nested functions.
@@ -242,6 +264,9 @@ have to decide what interpolation looks like inside an f-string.
 | Rule | What it reports |
 | --- | --- |
 | `ci/bot-conditions` | A step or job condition that compares an attacker-influenced actor field with a configured bot identity |  |
+| `ci/condition-complexity` | A step or job `if:` that calls `fromJSON` or combines more than two `&&`/`\|\|` operators |  |
+| `ci/line-length` | A workflow line longer than 100 characters |  |
+| `ci/no-shellcheck-disable` | A `# shellcheck disable=` comment in a workflow |  |
 | `ci/pin-third-party-actions` | A workflow step using a third-party action at a ref that can move |  |
 | `ci/stale-action-refs` | A commit-pinned action without an inline version label, or contradictory labels and pins within the repository |  |
 | `ci/explicit-workflow-permissions` | A job that runs with whatever the repository grants by default |  |
@@ -363,6 +388,20 @@ attacker-influenced value through `env:` is GitHub's documented remedy; reportin
 author to undo the fix. `allow-in` accepts path globs for workflows whose scripts are reviewed under a
 different policy.
 
+`ci/condition-complexity` reports a step or job `if:` that calls `fromJSON` (in any case) or
+combines more than two `&&` and `||` operators. Text inside a quoted string is not counted. An `if:`
+like that is a program hidden in YAML: it cannot be tested, logged or named, and a reader has to
+evaluate it in their head. Decide in a step, give the decision a name, and test it:
+
+```yaml
+- id: plan
+  run: echo "deploy=$(./scripts/should-deploy)" >> "$GITHUB_OUTPUT"
+- if: steps.plan.outputs.deploy == 'true'
+  run: ./scripts/deploy
+```
+
+The limit of two operators is fixed rather than configurable: `a && b || c` still reads in one pass.
+
 `ci/bot-conditions` reports braced and unbraced step-level and job-level `if:` expressions that
 compare `github.actor` or `github.triggering_actor` with an identity in `bots`, or pass one of those
 actor fields to `contains` with a configured identity or a non-empty substring of one. Those actor
@@ -462,6 +501,21 @@ Rust is out of scope. It has no `catch`, and a discarded `Result` is `reliabilit
 | `testing/no-network-in-unit-test` | A test in a declared unit path calling an HTTP or socket client, so it is slow, dependent on a service being up, and unable to run offline |  |
 | `testing/assertion-required` | A test that asserts nothing, so it passes unless the code raises. Reported at warning, whatever severity is configured |  |
 | `testing/no-test-helper-in-production` | A production file importing its own test tree: a local import naming `tests`, `test`, `__tests__`, `__mocks__`, `fixtures`, `mocks` or `conftest`. `test-paths` says which files count as tests, `helpers` which segments name scaffolding |  |
+| `testing/no-test-in-source` | A test kept inside a `src/` folder: a `*.test.*`, `*.spec.*`, `test_*.py` or `*_test.py` file, or a Rust `#[test]` |  |
+
+`no-test-in-source` keeps `src/` for code that ships. A reader opening a source file should see the
+code, not a test module after it, and a test in `tests/` can only reach the public interface, so it
+pins behaviour rather than private helpers. Move the test to a sibling folder:
+
+```text
+src/billing/invoice.ts        ->  tests/billing/invoice.test.ts
+src/parser.rs  #[cfg(test)]   ->  tests/parser.rs
+```
+
+The source folder is any path segment named `src`. TypeScript, JavaScript and Python are judged by
+file name; Rust by a `#[test]` function, which is what a `#[cfg(test)] mod tests` contains, and the
+finding points at the first one. Go is absent: `go test` requires a `_test.go` file beside the
+package it tests, so co-located tests are the language's rule rather than a choice.
 
 `no-empty-test` reads the test's own body rather than any function inside it, so a test that registers
 an empty callback is not empty itself. A test with no body to read at all, such as `it.todo('later')`,
@@ -822,6 +876,41 @@ name as a segment.
 TypeScript, and `snake_case` for Rust and Python. A framework route filename beginning with `[name]`,
 `[...name]` or `[[...name]]` is exempt, because Astro and Next.js require those dynamic-route segments
 as written; malformed bracketed names remain subject to the configured convention.
+
+## Shell scripts and YAML
+
+| Rule | What it reports |
+| --- | --- |
+| `repository/line-length` | A line longer than 100 characters in a `.sh`, `.bash`, `.yml` or `.yaml` file |  |
+| `repository/no-shellcheck-disable` | A `# shellcheck disable=` comment in one of those files |  |
+
+Godlint parses no shell, and reads YAML only as a workflow, so these rules read lines. Each comes as
+a pair because a rule reads exactly one subject: `ci/line-length` and `ci/no-shellcheck-disable`
+read workflows under `.github/workflows`, and the `repository/` twins read every other `.sh`,
+`.bash`, `.yml` and `.yaml` file, such as a composite `action.yml` or `scripts/deploy.sh`. A file
+whose header declares it generated, one marked `linguist-generated`, and `pnpm-lock.yaml` are
+skipped.
+
+`line-length` counts characters, not bytes, and allows 100 — the width code in most repositories is
+already formatted to. A long line hides its end from a reviewer reading a diff side by side. Break a
+command over lines, or name a part of it:
+
+```bash
+archive=tool-x86_64-unknown-linux-gnu.tar.gz
+gh release download --repo example/tool --pattern "$archive" \
+  --dir /tmp/install --clobber
+```
+
+`no-shellcheck-disable` is the shell counterpart of not suppressing a lint: the warning ShellCheck
+gives is almost always a real word-splitting or quoting bug, and the fix is short. A directive
+counts when a comment line starts with `shellcheck` and sets `disable=`; `source=` and `shell=` are
+not exceptions and are allowed. Instead of disabling SC2086 to split a list on purpose, read it into
+an array:
+
+```bash
+read -ra paths <<< "$PATHS"
+godlint check "${paths[@]}"
+```
 
 ## Git
 

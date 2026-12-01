@@ -18,7 +18,8 @@ body:
     id: examples
     attributes:
       label: Valid and invalid examples
-      description: Include minimal examples for every relevant language and likely false-positive cases.
+      description: >-
+        Include minimal examples for every relevant language and likely false-positive cases.
     validations:
       required: true
   - type: dropdown
@@ -36,6 +37,7 @@ body:
     id: remediation
     attributes:
       label: Diagnostic and remediation
-      description: State the desired rule ID, message, evidence, confidence, and safe fix possibility.
+      description: >-
+        State the desired rule ID, message, evidence, confidence, and safe fix possibility.
     validations:
       required: true

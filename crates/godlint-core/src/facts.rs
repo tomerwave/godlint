@@ -181,6 +181,7 @@ impl AssertionFact {
 pub struct CallArgument {
     pub name: Option<String>,
     pub literal: Option<String>,
+    pub is_boolean: bool,
     pub properties: Option<Vec<CallArgument>>,
     pub elements: Option<Vec<CallArgument>>,
 }

@@ -1,0 +1,11 @@
+exit-code: 1
+
+stdout: |
+  example.go:4:2: error[maintainability/boolean-arguments] printer.Status gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+  example.js:2:3: error[maintainability/boolean-arguments] printer.status gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+  example.py:2:5: error[maintainability/boolean-arguments] printer.status gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+  example.rs:2:5: error[maintainability/boolean-arguments] printer.status gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+  example.rs:3:5: error[maintainability/boolean-arguments] Printer::new gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+  example.ts:2:3: error[maintainability/boolean-arguments] printer.status gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+  example.ts:3:3: error[maintainability/boolean-arguments] render gets 2 bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum or named options instead, such as status(Verbosity::Quiet, Colour::Off).
+stderr: ""

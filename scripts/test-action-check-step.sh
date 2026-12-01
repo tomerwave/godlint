@@ -108,14 +108,15 @@ run_step 0 0 "$temporary/runner" > /dev/null
 [ "$(output)" = "findings=0 status=0 " ] ||
   { echo "clean: expected 'findings=0 status=0', got '$(output)'" >&2; exit 1; }
 
-# No base: the flag is left out, so a Godlint from before --base still runs.
+# No base: the flag is left out, so a Godlint from before --base still runs. An empty `paths`
+# checks the working directory explicitly.
 run_step 0 0 "$temporary/runner" > /dev/null
-[ "$(cat "$temporary/arguments.txt")" = "check --format github" ] ||
+[ "$(cat "$temporary/arguments.txt")" = "check --format github ." ] ||
   { echo "no base: expected no --base, got '$(cat "$temporary/arguments.txt")'" >&2; exit 1; }
 
 # A base resolved by the step before reaches the command line.
 BASE=0123abc run_step 0 0 "$temporary/runner" > /dev/null
-[ "$(cat "$temporary/arguments.txt")" = "check --format github --base 0123abc" ] ||
+[ "$(cat "$temporary/arguments.txt")" = "check --format github --base 0123abc ." ] ||
   { echo "base: expected --base 0123abc, got '$(cat "$temporary/arguments.txt")'" >&2; exit 1; }
 
 # A status that is neither: the step reports it rather than flattening it to failure, which is what

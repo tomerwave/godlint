@@ -11,6 +11,24 @@ speaks about.
 
 ### Added
 
+- `ci/condition-complexity` reports a step or job `if:` that calls `fromJSON` or combines more than
+  two `&&`/`||` operators; operators inside quoted strings are not counted. Decide in a step and test
+  its output instead. It runs at `error` in `recommended@1`.
+- `maintainability/boolean-arguments` reports a call passing two or more positional `true`/`false`
+  literals, such as `status(true, false)`; pass an enum or named options instead. Keyword arguments,
+  object properties and calls inside Rust macros are not counted. It runs at `error` in
+  `recommended@1`.
+- `repository/line-length` and `ci/line-length` report a line over 100 characters in a `.sh`,
+  `.bash`, `.yml` or `.yaml` file; the `ci/` rule reads workflows and the `repository/` rule every
+  other such file. Generated files and `pnpm-lock.yaml` are skipped. Both run at `error` in
+  `recommended@1`.
+- `repository/no-shellcheck-disable` and `ci/no-shellcheck-disable` report a
+  `# shellcheck disable=` comment in the same files; fix the script instead. Both run at `error` in
+  `recommended@1`.
+- `testing/no-test-in-source` reports a test inside a `src/` folder: a `*.test.*`, `*.spec.*`,
+  `test_*.py` or `*_test.py` file, or a Rust `#[test]` such as one in a `#[cfg(test)] mod tests`.
+  Move it to `tests/`. Go is not judged, because `go test` needs tests beside the package. It runs at
+  `error` in `recommended@1`.
 - `policy/no-lint-suppression` reports a directive that silences another tool's check:
   `eslint-disable`, `biome-ignore`, `oxlint-disable`, `deno-lint-ignore`, `@ts-ignore`,
   `@ts-expect-error`, `@ts-nocheck`, `noqa`, `type: ignore`, `pyright: ignore`, `pylint: disable`,
@@ -40,8 +58,25 @@ speaks about.
   `allow-in` exempts the configuration module that maps environments. It runs at `error` in
   `recommended@1` with no names, so it is silent until configured.
 
+### Changed
+
+- The action splits its `paths` input into an array instead of disabling ShellCheck's SC2086, and
+  checks the working directory explicitly when `paths` is empty. Workflow and action lines over 100
+  characters are wrapped.
+
 ### Internal
 
+- Configuration aliases for severity-only rules move to `config/severity_only.rs`, keeping
+  `config/rules.rs` under the file-size limit. Not observable.
+- Repository facts collect shell scripts and non-workflow YAML through the walk secret files already
+  used, now shared. `SuppressionRule` moves to `rules/suppression_rule.rs` and the readability rules'
+  suite entries to `suites/readability.rs`, keeping both parents under the file-size limit. Not
+  observable.
+- The unit tests inside `rules/dialect.rs`, `rules/module_path.rs` and
+  `rules/frozen_lockfile_install.rs` move to `crates/godlint-core/tests/` as behaviour tests. Not
+  observable.
+- Call argument facts record whether an argument is a boolean literal, read in `analyzers/arguments.rs`,
+  which keeps `analyzers/mod.rs` under the file-size limit. Not observable on its own.
 - Rust lint attributes become a `LintAttributeFact`; the other languages emit none. Not observable on
   its own.
 - The test suites lint without `#![allow(clippy::expect_used, clippy::unwrap_used)]`: a root

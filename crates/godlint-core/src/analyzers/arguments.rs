@@ -1,6 +1,6 @@
 use tree_sitter::Node;
 
-use super::vocabulary::{Argument, Vocabulary};
+use super::vocabulary::{self, Argument, Vocabulary};
 use crate::{facts::CallArgument, source::SourceFile};
 
 pub(super) fn call_arguments(
@@ -39,6 +39,7 @@ fn read_argument(
             .and_then(|name| source.source().get(name.byte_range()))
             .map(str::to_owned),
         literal: (vocabulary.literal)(argument.value, source.source()),
+        is_boolean: vocabulary::is_boolean_literal(argument.value),
         properties: (vocabulary.properties)(argument.value).map(|properties| {
             properties
                 .into_iter()

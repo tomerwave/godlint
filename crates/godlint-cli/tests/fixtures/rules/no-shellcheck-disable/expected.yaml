@@ -1,0 +1,10 @@
+exit-code: 1
+
+stdout: |
+  .github/workflows/ci.yml:11:1: error[ci/no-shellcheck-disable] This comment turns a ShellCheck warning off; fix the script instead, such as quoting a variable or reading words into an array with read -ra.
+  action.yml:7:1: error[repository/no-shellcheck-disable] This comment turns a ShellCheck warning off; fix the script instead, such as quoting a variable or reading words into an array with read -ra.
+  scripts/deploy.sh:2:1: error[repository/no-shellcheck-disable] This comment turns a ShellCheck warning off; fix the script instead, such as quoting a variable or reading words into an array with read -ra.
+  scripts/deploy.sh:4:1: error[repository/no-shellcheck-disable] This comment turns a ShellCheck warning off; fix the script instead, such as quoting a variable or reading words into an array with read -ra.
+  scripts/deploy.sh:5:1: error[repository/no-shellcheck-disable] This comment turns a ShellCheck warning off; fix the script instead, such as quoting a variable or reading words into an array with read -ra.
+  scripts/tool.bash:2:1: error[repository/no-shellcheck-disable] This comment turns a ShellCheck warning off; fix the script instead, such as quoting a variable or reading words into an array with read -ra.
+stderr: ""

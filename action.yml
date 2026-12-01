@@ -71,7 +71,8 @@ runs:
               https://github.com/tomerwave/godlint/releases/latest
           )"
           version="${resolved##*/tag/v}"
-          echo "::notice::Godlint $version resolved from latest. Pin the version for a check that cannot change under you."
+          notice="Pin the version for a check that cannot change under you."
+          echo "::notice::Godlint $version resolved from latest. $notice"
         fi
 
         if [ -z "$version" ]; then
@@ -130,8 +131,8 @@ runs:
     # A default checkout holds only the merge commit, so the base is fetched on its own, one commit
     # deep: change-scoped rules read its tree and nothing older. A pinned Godlint from before --base
     # would read the flag as a path, so it is passed only to a binary whose usage names it. The pull
-    # request default is best effort and warns when it cannot be fetched; a base the workflow named is
-    # always passed, so a wrong one fails the check instead of skipping it.
+    # request default is best effort and warns when it cannot be fetched; a base the workflow named
+    # is always passed, so a wrong one fails the check instead of skipping it.
     - name: Resolve the base
       id: base
       shell: bash
@@ -158,7 +159,8 @@ runs:
         if ! git cat-file -e "$base^{commit}" 2>/dev/null &&
           ! git fetch --quiet --no-tags --depth=1 origin "$base" &&
           [ -z "$REQUESTED" ]; then
-          echo "::warning::Could not fetch the pull request base $base, so change-scoped rules are skipped."
+          skipped="so change-scoped rules are skipped"
+          echo "::warning::Could not fetch the pull request base $base, $skipped."
           exit 0
         fi
 
@@ -190,8 +192,8 @@ runs:
         fi
 
         set +e
-        # shellcheck disable=SC2086
-        godlint check --format github ${base[@]+"${base[@]}"} $PATHS 2>&1 | tee "$output"
+        read -ra paths <<< "${PATHS:-.}"
+        godlint check --format github ${base[@]+"${base[@]}"} "${paths[@]}" 2>&1 | tee "$output"
         # Copied whole and at once: PIPESTATUS describes the last pipeline, and an assignment is
         # itself a command, so reading it twice reads the second time from the assignment.
         statuses=("${PIPESTATUS[@]}")

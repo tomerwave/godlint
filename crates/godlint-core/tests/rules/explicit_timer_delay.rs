@@ -132,3 +132,23 @@ fn can_disable_the_rule() {
 
     assert!(violations("src/example.ts", "setTimeout(work);", configuration).is_empty());
 }
+
+#[test]
+fn a_language_the_rule_does_not_cover_is_not_reported() {
+    let enabled = "version: 1\nrules:\n  reliability/explicit-timer-delay:\n    severity: error\n";
+    let call = "setTimeout(run);";
+
+    assert_eq!(
+        rule_violations(explicit_timer_delay::evaluate, "src/a.ts", call, enabled).len(),
+        1
+    );
+    assert!(
+        rule_violations(
+            explicit_timer_delay::evaluate,
+            "src/a.rs",
+            &format!("fn a() {{ {call} }}"),
+            enabled
+        )
+        .is_empty()
+    );
+}

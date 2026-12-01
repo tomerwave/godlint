@@ -3,17 +3,17 @@ use crate::{
     rules::{
         Languages, Rule, accepted_adr_immutable::AcceptedAdrImmutable,
         accountable_suppression::AccountableSuppression, assertion_required::AssertionRequired,
-        bot_conditions::BotConditions, branch_naming::BranchNaming,
-        cognitive_complexity::CognitiveComplexity, condition_complexity::ConditionComplexity,
-        decision_complexity::DecisionComplexity, dependency_boundary::DependencyBoundary,
-        direct_environment_read::DirectEnvironmentRead, empty_error_handler::EmptyErrorHandler,
-        empty_function::EmptyFunction, exact_versions::ExactVersions,
-        explicit_timer_delay::ExplicitTimerDelay,
+        boolean_arguments::BooleanArguments, bot_conditions::BotConditions,
+        branch_naming::BranchNaming, cognitive_complexity::CognitiveComplexity,
+        condition_complexity::ConditionComplexity, decision_complexity::DecisionComplexity,
+        dependency_boundary::DependencyBoundary, direct_environment_read::DirectEnvironmentRead,
+        empty_error_handler::EmptyErrorHandler, empty_function::EmptyFunction,
+        exact_versions::ExactVersions, explicit_timer_delay::ExplicitTimerDelay,
         explicit_workflow_permissions::ExplicitWorkflowPermissions, file_size::FileSize,
         filename_case::FilenameCase, forbidden_dependency::ForbiddenDependency,
         frozen_lockfile_install::FrozenLockfileInstall, function_nesting::FunctionNesting,
         function_size::FunctionSize, function_statements::FunctionStatements,
-        hardcoded_container_credentials::HardcodedContainerCredentials,
+        hardcoded_container_credentials::HardcodedContainerCredentials, line_length::LineLength,
         lockfile_version_drift::LockfileVersionDrift, module_independence::ModuleIndependence,
         network_timeout_required::NetworkTimeoutRequired, no_commented_code::NoCommentedCode,
         no_comments::NoComments, no_committed_secret_file::NoCommittedSecretFile,
@@ -25,8 +25,9 @@ use crate::{
         no_monolithic_job::NoMonolithicJob, no_network_in_unit_test::NoNetworkInUnitTest,
         no_opener_command::NoOpenerCommand, no_production_log::NoProductionLog,
         no_randomness_without_seed::NoRandomnessWithoutSeed, no_shell_command::NoShellCommand,
-        no_silenced_failure::NoSilencedFailure, no_skipped_test::NoSkippedTest,
-        no_sleep_in_test::NoSleepInTest, no_test_helper_in_production::NoTestHelperInProduction,
+        no_shellcheck_disable::NoShellcheckDisable, no_silenced_failure::NoSilencedFailure,
+        no_skipped_test::NoSkippedTest, no_sleep_in_test::NoSleepInTest,
+        no_test_helper_in_production::NoTestHelperInProduction, no_test_in_source::NoTestInSource,
         no_weak_hash::NoWeakHash, no_workflow_comments::NoWorkflowComments,
         overprovisioned_secrets::OverprovisionedSecrets, parameter_count::ParameterCount,
         pin_third_party_actions::PinThirdPartyActions,
@@ -38,6 +39,9 @@ use crate::{
         template_injection::TemplateInjection, todo_requires_reference::TodoRequiresReference,
         unredacted_secrets::UnredactedSecrets, untrusted_github_env::UntrustedGithubEnv,
         unused_suppression::UnusedSuppression,
+        workflow_condition_complexity::WorkflowConditionComplexity,
+        workflow_line_length::WorkflowLineLength,
+        workflow_no_shellcheck_disable::WorkflowNoShellcheckDisable,
     },
 };
 
@@ -74,6 +78,7 @@ registrations! {
     FunctionNesting => function_nesting, true;
     FileSize => file_size, true;
     EmptyFunction => empty_function, true;
+    BooleanArguments => boolean_arguments, true;
     TodoRequiresReference => todo_requires_reference, true;
     ParameterCount => parameter_count, true;
     DecisionComplexity => decision_complexity, true;
@@ -137,6 +142,12 @@ registrations! {
     NoSilencedFailure => no_silenced_failure, true;
     NoWorkflowComments => no_workflow_comments, true;
     HardcodedContainerCredentials => hardcoded_container_credentials, true;
+    WorkflowConditionComplexity => workflow_condition_complexity, true;
+    WorkflowLineLength => workflow_line_length, true;
+    WorkflowNoShellcheckDisable => workflow_no_shellcheck_disable, true;
+    LineLength => line_length, true;
+    NoTestInSource => no_test_in_source, true;
+    NoShellcheckDisable => no_shellcheck_disable, true;
 }
 
 pub fn rule_ids() -> impl Iterator<Item = &'static str> {

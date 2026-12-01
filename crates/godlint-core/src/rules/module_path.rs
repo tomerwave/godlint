@@ -92,15 +92,3 @@ pub(crate) fn last_segment(text: &str, separator: char) -> &str {
         None => text,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::go_package;
-
-    #[test]
-    fn extracts_a_go_module_root() {
-        assert_eq!(go_package("github.com/acme/service"), Some("github.com"));
-        assert_eq!(go_package("github.com"), Some("github.com"));
-        assert_eq!(go_package(""), None);
-    }
-}

@@ -34,6 +34,23 @@ pub(super) const REMOVED_ACCEPTED_ADR: &str = concat!(
     "the ADR that replaces it instead."
 );
 pub(super) const COMMITTED_SECRET_FILE: &str = "This filename commonly contains credentials or private keys; keep it out of version control and provide a safe example instead.";
+pub(super) const COMPLEX_WORKFLOW_CONDITION: &str = concat!(
+    "decides too much inside an if: (fromJSON or more than two && and || operators); ",
+    "compute the decision in a step and test its output, such as steps.plan.outputs.deploy == 'true'."
+);
+pub(super) const BOOLEAN_ARGUMENTS: &str = concat!(
+    "bare true/false arguments, which a reader cannot tell apart at the call site; pass an enum ",
+    "or named options instead, such as status(Verbosity::Quiet, Colour::Off)."
+);
+pub(super) const SHELLCHECK_DISABLED: &str = concat!(
+    "This comment turns a ShellCheck warning off; fix the script instead, such as quoting a ",
+    "variable or reading words into an array with read -ra."
+);
+pub(super) const LONG_LINE: &str = "(max 100); break it up, or name a part of it in a variable.";
+pub(super) const TEST_IN_SOURCE: &str = concat!(
+    "This test lives inside a src/ folder; move it to a tests/ folder so source holds only ",
+    "shipped code and the test exercises the public interface."
+);
 pub(super) const COMMENTED_CODE: &str =
     "This comment appears to be disabled source code; delete it or restore it as executable code.";
 pub(super) const DUPLICATE_STRING: &str =

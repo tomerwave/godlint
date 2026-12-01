@@ -264,3 +264,18 @@ fn a_bundler_alias_is_first_party_rather_than_a_scope() {
         );
     }
 }
+
+#[test]
+fn a_go_package_is_named_by_its_first_path_segment() {
+    let configuration = forbidding("github.com");
+
+    for import in ["github.com/acme/service", "github.com"] {
+        let source = format!("package app\n\nimport \"{import}\"");
+
+        assert_eq!(
+            violations("src/a.go", &source, &configuration).len(),
+            1,
+            "{import}"
+        );
+    }
+}

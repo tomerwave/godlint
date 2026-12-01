@@ -12,13 +12,20 @@ use super::support::suppressions;
 
 const TODAY: &str = "2026-07-28";
 
-fn configuration(require_owner: bool, require_expiry: bool) -> AccountableSuppressionRule {
+#[derive(Clone, Copy)]
+enum Required {
+    Nothing,
+    Owner,
+    Expiry,
+}
+
+fn configuration(required: Required) -> AccountableSuppressionRule {
     AccountableSuppressionRule {
         severity: Severity::Error,
         only_in: Vec::new(),
         allow_in: Vec::new(),
-        require_owner,
-        require_expiry,
+        require_owner: matches!(required, Required::Owner),
+        require_expiry: matches!(required, Required::Expiry),
     }
 }
 
@@ -26,15 +33,11 @@ fn today() -> Date {
     Date::parse(TODAY).unwrap_or_else(|error| panic!("parses {TODAY}: {error}"))
 }
 
-fn defects(source: &str, require_owner: bool, require_expiry: bool) -> Vec<SuppressionDefect> {
+fn defects(source: &str, required: Required) -> Vec<SuppressionDefect> {
     suppressions("src/example.rs", source)
         .iter()
         .flat_map(|suppression| {
-            AccountableSuppression::check(
-                suppression,
-                &configuration(require_owner, require_expiry),
-                today(),
-            )
+            AccountableSuppression::check(suppression, &configuration(required), today())
         })
         .map(|violation| match violation {
             Violation::UnaccountableSuppression { defect } => defect,
@@ -46,8 +49,7 @@ fn defects(source: &str, require_owner: bool, require_expiry: bool) -> Vec<Suppr
 fn enclosing(directive: &str) -> Vec<SuppressionDefect> {
     defects(
         &format!("fn example() {{\n    // godlint-ignore-enclosing {directive}\n}}\n"),
-        false,
-        false,
+        Required::Nothing,
     )
 }
 
@@ -168,7 +170,7 @@ fn an_empty_option_value_is_absent_rather_than_satisfied() {
                      maintainability/empty-function owner= -- blank\n}\n";
 
     assert_eq!(
-        defects(directive, true, false),
+        defects(directive, Required::Owner),
         vec![SuppressionDefect::MissingOwner]
     );
 }
@@ -216,9 +218,9 @@ fn requires_an_owner_only_when_configured() {
     let directive = "fn example() {\n    // godlint-ignore-enclosing \
                      maintainability/empty-function -- unowned\n}\n";
 
-    assert!(defects(directive, false, false).is_empty());
+    assert!(defects(directive, Required::Nothing).is_empty());
     assert_eq!(
-        defects(directive, true, false),
+        defects(directive, Required::Owner),
         vec![SuppressionDefect::MissingOwner]
     );
 }
@@ -228,9 +230,9 @@ fn requires_an_expiry_only_when_configured() {
     let directive = "fn example() {\n    // godlint-ignore-enclosing \
                      maintainability/empty-function -- undated\n}\n";
 
-    assert!(defects(directive, false, false).is_empty());
+    assert!(defects(directive, Required::Nothing).is_empty());
     assert_eq!(
-        defects(directive, false, true),
+        defects(directive, Required::Expiry),
         vec![SuppressionDefect::MissingExpiry]
     );
 }
@@ -240,8 +242,7 @@ fn reports_an_enclosing_directive_with_nothing_to_enclose() {
     assert_eq!(
         defects(
             "// godlint-ignore-enclosing maintainability/empty-function -- detached\nfn a() {}\n",
-            false,
-            false
+            Required::Nothing
         ),
         vec![SuppressionDefect::Unresolved]
     );
@@ -252,8 +253,7 @@ fn a_next_line_directive_always_resolves() {
     assert!(
         defects(
             "// godlint-ignore-next-line maintainability/empty-function -- above\nfn a() {}\n",
-            false,
-            false
+            Required::Nothing
         )
         .is_empty()
     );

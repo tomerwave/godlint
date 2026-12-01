@@ -201,3 +201,24 @@ mod template_injection;
 
 #[path = "rules/unused_suppression.rs"]
 mod unused_suppression;
+
+#[path = "rules/workflow_condition_complexity.rs"]
+mod workflow_condition_complexity;
+
+#[path = "rules/boolean_arguments.rs"]
+mod boolean_arguments;
+
+#[path = "rules/line_length.rs"]
+mod line_length;
+
+#[path = "rules/workflow_line_length.rs"]
+mod workflow_line_length;
+
+#[path = "rules/no_shellcheck_disable.rs"]
+mod no_shellcheck_disable;
+
+#[path = "rules/workflow_no_shellcheck_disable.rs"]
+mod workflow_no_shellcheck_disable;
+
+#[path = "rules/no_test_in_source.rs"]
+mod no_test_in_source;
