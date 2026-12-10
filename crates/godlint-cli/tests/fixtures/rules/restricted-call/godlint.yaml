@@ -10,3 +10,7 @@ rules:
       - name: loadConfig
         allow-in:
           - config/**
+      - name: Date
+        without-arguments: true
+        only-in:
+          - apps/**

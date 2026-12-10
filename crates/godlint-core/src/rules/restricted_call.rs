@@ -1,10 +1,12 @@
 use crate::{
     analyzers::SourceFacts,
-    config::{Config, RestrictedCall as RestrictedCallConfiguration, RestrictedCallRule, Severity},
+    config::{
+        Config, RestrictedCall as RestrictedCallConfiguration, RestrictedCallRule, Scope, Severity,
+    },
     facts::CallFact,
     rules::{
         CallRule, Finding, Rule, Violation,
-        catalogue::{Catalogue, matches, spelled},
+        catalogue::{Catalogue, spelled},
         evaluate_call_rule, when_configured,
     },
     source::Dialect,
@@ -55,6 +57,11 @@ fn is_restricted(call: &CallFact, restrictions: &[RestrictedCallConfiguration]) 
         configured.is_some()
     };
 
-    restricted
-        && !configured.is_some_and(|restriction| matches(call.source(), &restriction.allow_in))
+    restricted && configured.is_none_or(|restriction| reaches(call, restriction))
+}
+
+fn reaches(call: &CallFact, restriction: &RestrictedCallConfiguration) -> bool {
+    let shape = !restriction.without_arguments || call.argument_count() == 0;
+
+    shape && Scope::of(restriction).covers(call.source().path_text())
 }

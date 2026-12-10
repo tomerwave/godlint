@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [Unreleased]
+
+### Added
+
+- `architecture/restricted-call` scopes each entry under `calls` on its own: `only-in` and
+  `allow-in` mean there what they mean on a rule, and `without-arguments: true` restricts only the
+  call that takes no arguments. One policy can now restrict callees that belong in different trees,
+  and can separate reading a clock, `new Date()`, from parsing a timestamp, `new Date(issuedAt)`,
+  which the shared callee name made indistinguishable before.
+
 ## [0.14.1] - 2026-12-01
 
 ### Changed

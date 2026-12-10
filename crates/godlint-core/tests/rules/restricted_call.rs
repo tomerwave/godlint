@@ -256,3 +256,142 @@ fn a_name_that_is_not_a_built_in_applies_to_every_language() {
         );
     }
 }
+
+#[test]
+fn an_only_in_entry_restricts_a_call_in_one_tree_and_nowhere_else() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date.now\n",
+        "        only-in:\n",
+        "          - apps/**\n"
+    );
+
+    assert_eq!(
+        violations(
+            "apps/web/clock.ts",
+            "const a = Date.now();\n",
+            configuration
+        )
+        .len(),
+        1,
+        "a call the project restricts inside apps is reported there"
+    );
+    assert!(
+        violations(
+            "services/api/clock.ts",
+            "const a = Date.now();\n",
+            configuration
+        )
+        .is_empty(),
+        "and the same call outside only-in is left alone"
+    );
+}
+
+#[test]
+fn an_allow_in_entry_carves_an_exception_out_of_only_in() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date.now\n",
+        "        only-in:\n",
+        "          - apps/**\n",
+        "        allow-in:\n",
+        "          - apps/web/clock.ts\n"
+    );
+
+    assert!(
+        violations(
+            "apps/web/clock.ts",
+            "const a = Date.now();\n",
+            configuration
+        )
+        .is_empty(),
+        "the narrower of the two decides"
+    );
+    assert_eq!(
+        violations("apps/web/page.ts", "const a = Date.now();\n", configuration).len(),
+        1,
+        "and the rest of only-in still reports"
+    );
+}
+
+#[test]
+fn without_arguments_restricts_the_bare_call_and_leaves_the_parsing_one_alone() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date\n",
+        "        without-arguments: true\n"
+    );
+
+    assert_eq!(
+        violations("src/clock.ts", "const now = new Date();\n", configuration).len(),
+        1,
+        "reading the machine's own clock is the restricted shape"
+    );
+    assert!(
+        violations(
+            "src/clock.ts",
+            "const at = new Date(reading.observedAt);\n",
+            configuration
+        )
+        .is_empty(),
+        "parsing a timestamp someone else issued is a different call"
+    );
+}
+
+#[test]
+fn a_restriction_without_the_shape_reports_every_call() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date\n"
+    );
+
+    assert_eq!(
+        violations(
+            "src/clock.ts",
+            "const now = new Date();\nconst at = new Date(input);\n",
+            configuration
+        )
+        .len(),
+        2,
+        "without-arguments is opt-in, and absent it restricts every argument list"
+    );
+}
+
+#[test]
+fn without_arguments_reads_the_argument_list_outside_javascript() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: now\n",
+        "        without-arguments: true\n"
+    );
+
+    assert_eq!(
+        violations("src/clock.py", "stamp = now()\n", configuration).len(),
+        1,
+        "a bare call is restricted"
+    );
+    assert!(
+        violations("src/clock.py", "stamp = now(offset)\n", configuration).is_empty(),
+        "and one that takes an argument is not"
+    );
+}

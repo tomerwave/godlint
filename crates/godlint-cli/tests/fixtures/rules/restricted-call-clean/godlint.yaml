@@ -10,3 +10,7 @@ rules:
       - name: console.log
         allow-in:
           - allowed.ts
+      - name: Date
+        without-arguments: true
+        only-in:
+          - apps/**
