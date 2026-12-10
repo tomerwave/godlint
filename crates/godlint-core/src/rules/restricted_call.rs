@@ -34,8 +34,15 @@ impl Rule for RestrictedCall {
 
 impl CallRule for RestrictedCall {
     fn check(call: &CallFact, configuration: &Self::Configuration) -> Option<Violation> {
-        is_restricted(call, &configuration.calls).then(|| Violation::RestrictedCall {
-            callee: spelled(call),
+        let name = spelled(call);
+        let configured = configuration
+            .calls
+            .iter()
+            .find(|restriction| restriction.name == name);
+
+        is_restricted(call, &name, configured).then(|| Violation::RestrictedCall {
+            callee: name,
+            reason: configured.and_then(|restriction| restriction.reason.clone()),
         })
     }
 }
@@ -46,13 +53,13 @@ pub fn evaluate(facts: &[SourceFacts], config: &Config) -> Vec<Finding> {
     })
 }
 
-fn is_restricted(call: &CallFact, restrictions: &[RestrictedCallConfiguration]) -> bool {
-    let name = spelled(call);
-    let configured = restrictions
-        .iter()
-        .find(|restriction| restriction.name == name);
-    let restricted = if BUILT_INS.lists(&name) {
-        BUILT_INS.speaks(call.source().language(), &name)
+fn is_restricted(
+    call: &CallFact,
+    name: &str,
+    configured: Option<&RestrictedCallConfiguration>,
+) -> bool {
+    let restricted = if BUILT_INS.lists(name) {
+        BUILT_INS.speaks(call.source().language(), name)
     } else {
         configured.is_some()
     };

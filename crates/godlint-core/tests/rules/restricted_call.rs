@@ -258,6 +258,50 @@ fn a_name_that_is_not_a_built_in_applies_to_every_language() {
 }
 
 #[test]
+fn a_reason_tells_the_reader_what_to_call_instead() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date.now\n",
+        "        reason: Read the clock through ServerClock::now().\n"
+    );
+
+    let reported = violations("src/clock.ts", "const a = Date.now();\n", configuration);
+
+    assert_eq!(
+        reported.first().map(ToString::to_string),
+        Some(
+            "Date.now is restricted by project policy. Read the clock through ServerClock::now()."
+                .to_owned()
+        ),
+        "the failure names the call to use instead of the one it refuses"
+    );
+}
+
+#[test]
+fn a_restriction_without_a_reason_says_only_that_it_is_restricted() {
+    let configuration = concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date.now\n"
+    );
+
+    let reported = violations("src/clock.ts", "const a = Date.now();\n", configuration);
+
+    assert_eq!(
+        reported.first().map(ToString::to_string),
+        Some("Date.now is restricted by project policy.".to_owned()),
+        "reason is optional and absent it changes no message"
+    );
+}
+
+#[test]
 fn an_only_in_entry_restricts_a_call_in_one_tree_and_nowhere_else() {
     let configuration = concat!(
         "version: 1\n",

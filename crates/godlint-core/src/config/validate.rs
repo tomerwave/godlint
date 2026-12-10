@@ -319,7 +319,12 @@ fn validate_restricted_call(call: &RestrictedCall) -> Result<(), ConfigError> {
         return Err(ConfigError::InvalidRestrictedCallName);
     }
 
-    if any_blank(&call.only_in) || any_blank(&call.allow_in) {
+    let blank_reason = call
+        .reason
+        .as_ref()
+        .is_some_and(|reason| reason.trim().is_empty());
+
+    if blank_reason || any_blank(&call.only_in) || any_blank(&call.allow_in) {
         return Err(ConfigError::BlankAllowIn {
             rule: "architecture/restricted-call",
         });

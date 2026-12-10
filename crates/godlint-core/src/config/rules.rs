@@ -20,6 +20,8 @@ pub struct RestrictedCallRule {
 #[serde(deny_unknown_fields)]
 pub struct RestrictedCall {
     pub name: String,
+    #[serde(default)]
+    pub reason: Option<String>,
     #[serde(default, rename = "only-in")]
     pub only_in: Vec<String>,
     #[serde(default, rename = "allow-in")]
