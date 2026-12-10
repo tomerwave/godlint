@@ -764,7 +764,7 @@ to the generator. `allow-in` and `only-in` take the manifest's path.
 
 | Rule | What it reports |
 | --- | --- |
-| `architecture/restricted-call` | An abrupt process exit, plus configured callees outside their approved paths |  |
+| `architecture/restricted-call` | An abrupt process exit, plus configured callees outside their approved paths. Each entry takes `only-in` and `allow-in` of its own, `without-arguments` narrows it to the call that takes no arguments, and `reason` is appended to the finding to name the call to use instead |  |
 | `architecture/no-internal-import` | An import that reaches past a package's public surface: a path segment named `internal`, `private`, `impl` or `_internal`, a Python segment beginning with `_`, or a build-output segment `dist`, `src` or `build`, which reports at warning. `allow` exempts a module the project must reach into |  |
 | `architecture/restricted-import` | An import of a module a repository puts behind a boundary |  |
 | `architecture/dependency-boundary` | A dependency that runs against the declared layer order |  |

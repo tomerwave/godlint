@@ -1,6 +1,7 @@
 exit-code: 1
 
 stdout: |
+  apps/web/clock.ts:2:14: error[architecture/restricted-call] Date is restricted by project policy. Read the clock the server issued, not this machine's.
   example.js:1:1: error[architecture/restricted-call] process.exit is restricted by project policy.
   example.py:1:1: error[architecture/restricted-call] sys.exit is restricted by project policy.
   example.rs:1:1: error[architecture/restricted-call] std::process::exit is restricted by project policy.

@@ -398,6 +398,51 @@ fn rejects_a_blank_restricted_call_allow_in_path() {
 }
 
 #[test]
+fn rejects_a_blank_restricted_call_reason() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/restricted-call:\n    severity: error\n    calls:\n      - name: loadConfig\n        reason: ' '\n",
+    );
+
+    assert!(matches!(
+        result,
+        Err(ConfigError::BlankAllowIn {
+            rule: "architecture/restricted-call"
+        })
+    ));
+}
+
+#[test]
+fn rejects_a_blank_restricted_call_only_in_path() {
+    let result = load(
+        "version: 1\nrules:\n  architecture/restricted-call:\n    severity: error\n    calls:\n      - name: loadConfig\n        only-in:\n          - ' '\n",
+    );
+
+    assert!(matches!(
+        result,
+        Err(ConfigError::BlankAllowIn {
+            rule: "architecture/restricted-call"
+        })
+    ));
+}
+
+#[test]
+fn accepts_a_restricted_call_scoped_to_a_tree_and_an_argument_list() {
+    let result = load(concat!(
+        "version: 1\n",
+        "rules:\n",
+        "  architecture/restricted-call:\n",
+        "    severity: error\n",
+        "    calls:\n",
+        "      - name: Date\n",
+        "        without-arguments: true\n",
+        "        only-in:\n",
+        "          - apps/**\n",
+    ));
+
+    assert!(result.is_ok());
+}
+
+#[test]
 fn rejects_a_blank_direct_environment_read_allow_in_path() {
     let result = load(
         "version: 1\nrules:\n  security/direct-environment-read:\n    severity: error\n    allow-in:\n      - ' '\n",

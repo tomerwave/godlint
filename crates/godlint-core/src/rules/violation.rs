@@ -36,6 +36,7 @@ pub enum Violation {
     },
     RestrictedCall {
         callee: String,
+        reason: Option<String>,
     },
     DynamicExecution {
         callee: String,
@@ -331,7 +332,10 @@ impl fmt::Display for Violation {
             Self::UnaccountableSuppression { defect } => defect.fmt(formatter),
             Self::UnusedSuppression => formatter.write_str(UNUSED_SUPPRESSION),
             Self::LintSuppression { directive } => write!(formatter, "{directive} {LINT_SUPPRESSION}"),
-            Self::RestrictedCall { callee } => write!(formatter, "{callee} {RESTRICTED_CALL}"),
+            Self::RestrictedCall { callee, reason } => match reason {
+                Some(reason) => write!(formatter, "{callee} {RESTRICTED_CALL} {reason}"),
+                None => write!(formatter, "{callee} {RESTRICTED_CALL}"),
+            },
             Self::DynamicExecution { callee } => write!(formatter, "{callee} {DYNAMIC_EXECUTION}"),
             Self::DirectEnvironmentRead { target } => environment(formatter, target),
             Self::TimerWithoutDelay { callee } => write!(formatter, "{callee} {TIMER_DELAY}"),

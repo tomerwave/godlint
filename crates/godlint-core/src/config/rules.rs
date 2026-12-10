@@ -20,8 +20,14 @@ pub struct RestrictedCallRule {
 #[serde(deny_unknown_fields)]
 pub struct RestrictedCall {
     pub name: String,
+    #[serde(default)]
+    pub reason: Option<String>,
+    #[serde(default, rename = "only-in")]
+    pub only_in: Vec<String>,
     #[serde(default, rename = "allow-in")]
     pub allow_in: Vec<String>,
+    #[serde(default, rename = "without-arguments")]
+    pub without_arguments: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -532,6 +538,7 @@ scoped! {
     NoNetworkInUnitTestRule,
     NoTestHelperInProductionRule,
     PinThirdPartyActionsRule,
+    RestrictedCall,
     RestrictedCallRule,
     RestrictedImportRule,
     TodoRequiresReferenceRule,

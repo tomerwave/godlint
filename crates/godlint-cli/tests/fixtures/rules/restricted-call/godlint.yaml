@@ -10,3 +10,8 @@ rules:
       - name: loadConfig
         allow-in:
           - config/**
+      - name: Date
+        reason: Read the clock the server issued, not this machine's.
+        without-arguments: true
+        only-in:
+          - apps/**

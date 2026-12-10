@@ -1,10 +1,12 @@
 use crate::{
     analyzers::SourceFacts,
-    config::{Config, RestrictedCall as RestrictedCallConfiguration, RestrictedCallRule, Severity},
+    config::{
+        Config, RestrictedCall as RestrictedCallConfiguration, RestrictedCallRule, Scope, Severity,
+    },
     facts::CallFact,
     rules::{
         CallRule, Finding, Rule, Violation,
-        catalogue::{Catalogue, matches, spelled},
+        catalogue::{Catalogue, spelled},
         evaluate_call_rule, when_configured,
     },
     source::Dialect,
@@ -32,8 +34,15 @@ impl Rule for RestrictedCall {
 
 impl CallRule for RestrictedCall {
     fn check(call: &CallFact, configuration: &Self::Configuration) -> Option<Violation> {
-        is_restricted(call, &configuration.calls).then(|| Violation::RestrictedCall {
-            callee: spelled(call),
+        let name = spelled(call);
+        let configured = configuration
+            .calls
+            .iter()
+            .find(|restriction| restriction.name == name);
+
+        is_restricted(call, &name, configured).then(|| Violation::RestrictedCall {
+            callee: name,
+            reason: configured.and_then(|restriction| restriction.reason.clone()),
         })
     }
 }
@@ -44,17 +53,22 @@ pub fn evaluate(facts: &[SourceFacts], config: &Config) -> Vec<Finding> {
     })
 }
 
-fn is_restricted(call: &CallFact, restrictions: &[RestrictedCallConfiguration]) -> bool {
-    let name = spelled(call);
-    let configured = restrictions
-        .iter()
-        .find(|restriction| restriction.name == name);
-    let restricted = if BUILT_INS.lists(&name) {
-        BUILT_INS.speaks(call.source().language(), &name)
+fn is_restricted(
+    call: &CallFact,
+    name: &str,
+    configured: Option<&RestrictedCallConfiguration>,
+) -> bool {
+    let restricted = if BUILT_INS.lists(name) {
+        BUILT_INS.speaks(call.source().language(), name)
     } else {
         configured.is_some()
     };
 
-    restricted
-        && !configured.is_some_and(|restriction| matches(call.source(), &restriction.allow_in))
+    restricted && configured.is_none_or(|restriction| reaches(call, restriction))
+}
+
+fn reaches(call: &CallFact, restriction: &RestrictedCallConfiguration) -> bool {
+    let shape = !restriction.without_arguments || call.argument_count() == 0;
+
+    shape && Scope::of(restriction).covers(call.source().path_text())
 }

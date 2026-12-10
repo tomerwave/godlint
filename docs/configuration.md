@@ -290,6 +290,38 @@ match the name exactly as it is spelled in the source. Read
 [what the call and import rules cannot see yet](rules.md#what-the-call-and-import-rules-cannot-see-yet)
 before relying on one; an alias escapes them, and a shadowing local binding is reported.
 
+Each entry under `architecture/restricted-call`'s `calls` carries its own scope and its own message,
+so one policy can restrict several callees that do not belong in the same places and say something
+different about each. `only-in` and `allow-in` mean on an entry what they mean on a rule, and the
+rule's own scope still applies on top. `without-arguments` restricts only the call that takes no
+arguments, which is how a policy separates reading a clock from parsing a timestamp someone else
+issued. `reason` is appended to the finding, which is where a policy names the call to use instead:
+
+```yaml
+rules:
+  architecture/restricted-call:
+    severity: error
+    calls:
+      - name: Date.now
+        reason: Ask the server what time it is.
+        only-in: [apps/**]
+      - name: Date
+        reason: Ask the server what time it is.
+        without-arguments: true
+        only-in: [apps/**]
+      - name: Utc::now
+        reason: Read the clock through ServerClock::now().
+        allow-in: [crates/os/src/clock.rs, "**/tests/**"]
+```
+
+That reports `new Date()` in `apps/web/page.ts` as `Date is restricted by project policy. Ask the
+server what time it is.`, says nothing about `new Date(device.checkedInAt)` beside it, says nothing
+about either in `services/api`, and restricts `Utc::now()` everywhere but the one file that
+implements the clock and the tests. An entry with no `only-in` applies wherever the rule does, and
+`without-arguments` is off unless set, so an entry without it restricts every argument list. A blank
+`reason`, `only-in` or `allow-in` entry fails validation, and an `only-in` that matches nothing
+silences that entry the way a rule-level one silences a rule.
+
 `architecture/no-environment-literal` is in `recommended@1` but reports nothing until `names` lists the
 repository's environments, because which words name an environment is a property of the repository:
 
