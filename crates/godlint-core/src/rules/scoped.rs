@@ -1,4 +1,4 @@
-use crate::{config::Layer, facts::ImportFact, glob, rules::module_path};
+use crate::{config::Layer, facts::ImportFact, glob, paths, rules::module_path, source::Language};
 
 pub(crate) fn most_specific<T>(items: &[T], reach: impl Fn(&T) -> Option<usize>) -> Option<usize> {
     items
@@ -19,9 +19,30 @@ pub(crate) fn longest_match(patterns: &[String], path: &str) -> Option<usize> {
 
 pub(crate) fn endpoints(members: &[Layer], import: &ImportFact) -> Option<(usize, usize)> {
     let from = most_specific(members, |member| holds(member, import))?;
-    let to = most_specific(members, |member| names(member, import))?;
+    let to = relative_target(members, import)
+        .or_else(|| most_specific(members, |member| names(member, import)))?;
 
     Some((from, to))
+}
+
+fn relative_target(members: &[Layer], import: &ImportFact) -> Option<usize> {
+    let source = import.source();
+    if !matches!(
+        source.language(),
+        Language::JavaScript | Language::TypeScript
+    ) {
+        return None;
+    }
+
+    let module = import.module();
+    if !matches!(module_path::first_segment(module, "/"), "." | "..") {
+        return None;
+    }
+
+    let target = paths::normalize(&source.path().with_file_name(module))?;
+    let path = target.to_string_lossy();
+    let path = paths::slashed(&path);
+    most_specific(members, |member| longest_match(&member.paths, &path))
 }
 
 fn holds(member: &Layer, import: &ImportFact) -> Option<usize> {
