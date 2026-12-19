@@ -230,7 +230,7 @@ suppress, and the finding is how the exception stays visible. `recommended@1` en
 TypeScript variable declarations and function parameters, including arrow callbacks, default
 parameters and named rest parameters. It checks the declaration once, including file-scope
 declarations. It skips direct exports, ambient declarations, classic `for` initializers, loop
-bindings in `for…in` and `for…of`, destructuring, parameter properties and type signatures.
+bindings in `for…in` and `for…of`, destructuring, catch bindings, parameter properties and type signatures.
 It does not follow later exports, decode identifier escapes or infer a binding's meaning.
 `recommended@1` supplies an empty name list. Configure `names` and narrow the paths to a team
 convention, for example allowing coordinate names in a geometry module.
@@ -884,8 +884,9 @@ rules:
 
 Direct exports such as `export * from "./math"`, `export { default as sum } from "./sum"`,
 `export type { Amount } from "./money"` and `export * as api from "./api"` are valid.
-Comments, blank files and empty statements are allowed. The first other top-level statement is
-reported, including imports, declarations, directives, local exports and CommonJS assignments.
+Comments, blank files, empty statements, a shebang and leading directives such as
+`"use client"` are allowed. The first other top-level statement is reported, including
+imports, declarations, local exports and CommonJS assignments.
 The check reads syntax only. It cannot tell whether a re-exported module has side effects.
 
 `module-independence` is the counterpart to `dependency-boundary`, for the constraint layering cannot

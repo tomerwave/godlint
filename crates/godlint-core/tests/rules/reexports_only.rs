@@ -89,3 +89,27 @@ fn no_implicit_scope_or_other_dialects() {
         assert_eq!(facts(path, code).first_local_statement(), None);
     }
 }
+
+#[test]
+fn directives_end_at_the_first_non_directive_statement() {
+    for path in ["src/entry.js", "src/entry.ts"] {
+        let prologue = "#!/usr/bin/env node\n/* public */ 'use strict';\n\"use client\";\n";
+        let valid = format!("{prologue}export * from './items';");
+        assert!(rule_findings(reexports_only::evaluate, path, &valid, TARGETS).is_empty());
+        for statement in [
+            "'later';",
+            "'not a directive' + value;",
+            "run();",
+            "`template`;",
+        ] {
+            let code = format!("{valid}\n{statement}");
+            let found = rule_findings(reexports_only::evaluate, path, &code, TARGETS);
+            assert_eq!(found.first().map(|finding| finding.line), Some(5), "{code}");
+        }
+        for statement in ["'not a directive' + value;", "`template`;", "('quoted');"] {
+            let code = format!("{prologue}{statement}");
+            let found = rule_findings(reexports_only::evaluate, path, &code, TARGETS);
+            assert_eq!(found.first().map(|finding| finding.line), Some(4), "{code}");
+        }
+    }
+}

@@ -399,12 +399,23 @@ fn import(node: Node<'_>) -> Option<Node<'_>> {
         .and_then(|string| string.named_child(0))
 }
 
+fn in_prologue(statement: &Node<'_>) -> bool {
+    match statement.kind() {
+        "hash_bang_line" | "comment" => true,
+        "expression_statement" => statement
+            .named_child(0)
+            .is_some_and(|value| value.kind() == "string"),
+        _ => false,
+    }
+}
+
 pub(super) fn first_local_statement(root: Node<'_>) -> Option<Node<'_>> {
     if root.kind() != "program" {
         return None;
     }
     let mut cursor = root.walk();
     root.named_children(&mut cursor)
+        .skip_while(in_prologue)
         .filter(|statement| !statement.has_error())
         .find(|statement| match statement.kind() {
             "comment" | "empty_statement" => false,
