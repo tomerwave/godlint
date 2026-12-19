@@ -11,6 +11,7 @@ speaks about.
 
 ### Fixed
 
+- Extract Windows ZIP releases with the system tar executable on runners without unzip.
 - Resolve relative JavaScript and TypeScript imports against the importing file in
   `architecture/module-independence` and `architecture/dependency-boundary`.
   Equivalent paths now report the same violation, including type-only imports.
