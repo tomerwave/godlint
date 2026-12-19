@@ -377,12 +377,15 @@ fn explains_that_a_nested_repository_needs_its_own_configuration() {
 fn treats_a_gitdir_file_as_a_repository_boundary() {
     let repository = Repository::new();
 
-    repository.write(
-        "godlint.yaml",
-        "version: 1\nrules:\n  maintainability/empty-function:\n    severity: error\n",
-    );
+    repository.write("godlint.yaml", "version: 1\nsuites: [recommended@1]\n");
     repository.write("worktree/.git", "gitdir: /elsewhere/.git/worktrees/wt\n");
     repository.write("worktree/inner.rs", "fn ignored() {}\n");
+
+    repository.write(
+        "worktree/package.json",
+        r#"{"dependencies":{"example":"^1.0.0"}}"#,
+    );
+    repository.write("worktree/build.sh", &"a".repeat(105));
 
     let output = run(godlint()
         .arg("check")
