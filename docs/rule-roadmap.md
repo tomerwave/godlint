@@ -453,6 +453,7 @@ each appears in the list.
 
 | Rule | Status | Required capability | Confidence | Notes |
 | --- | --- | --- | --- | --- |
+| `architecture/reexports-only` | Shipped | First local statement | High | Reserve selected JS and TS entry points for direct re-exports |
 | `architecture/restricted-import` | Shipped | Direct import fact | High | Ban direct imports of internal or risky modules |
 | `architecture/no-internal-import` | Shipped | Direct import fact | High for a hidden segment, medium for a build one | Refuse an import that reaches past a package's public surface |
 | `architecture/dependency-boundary` | Shipped | Import fact plus configured path layers | High | Enforce UI → application → domain → infrastructure direction |
@@ -462,13 +463,14 @@ each appears in the list.
 | `architecture/no-cycle` | Planned | Repository graph | High | Report the complete cycle edge chain |
 | `security/forbidden-dependency` | Shipped | Package/import mapping | High | Block dependencies by explicit policy |
 | `architecture/filename-case` | Shipped | Repository path fact | Medium | Support scoped case conventions and generated-file exceptions |
+| `architecture/forbidden-filename` | Shipped | Source path | High | Case-sensitive basename match. Empty `names` list in `recommended@1`. |
 | `git/branch-naming` | Shipped | Repository branch fact | High | `types`, automation `allow` globs |
 | `git/accepted-adr-immutable` | Shipped | Base file fact, read with `check --base` | High | Accepted records change only to superseded; `directory`, `accepted`, `superseded`; in `recommended@1` |
 | `dependencies/lockfile-version-drift` | Shipped | Manifest and lockfile repository facts | High | Own-version comparison only; `allow-in` path globs |
 | `dependencies/exact-versions` | Shipped | `package.json` dependency spec facts | High | Semver ranges, `latest`, empty specs and git refs without a commit in installed sections; peers and local protocols unjudged; in `recommended@1` |
 
-`architecture/filename-case` reads no syntax at all — a path is the whole input — which makes it
-the one rule that behaves identically in every language.
+Both filename rules read the source path. A repository can restrict exact basenames without
+changing its case conventions or applying those conventions to a different set of directories.
 
 The convention comes from the **extension**, not the language, because that is where the
 distinction actually lives. `.tsx` and `.jsx` are components and take `PascalCase`; `.ts`, `.js`,
@@ -511,6 +513,7 @@ ships at error through `recommended@1`.
 | Rule | Status | Required fact | Confidence | Initial scope |
 | --- | --- | --- | --- | --- |
 | `reliability/empty-error-handler` | Shipped | Error-handler fact | High | Empty JavaScript/TypeScript `catch` bodies and Python `except` bodies containing only `pass` |
+| `reliability/silent-rejection` | Shipped, opt-in | Inline JavaScript and TypeScript rejection callback | Medium | Empty bodies and empty return values in direct `.catch` and `.then` callbacks |
 | `reliability/ignored-error` | Planned | Error result/exception fact | Medium | Direct discard patterns only |
 | `reliability/redundant-catch-rethrow` | Proposed | Catch binding and statement facts | High | Handler whose only action rethrows the unchanged exception |
 | `reliability/no-control-flow-in-finally` | Proposed | Escaping `finally` exit fact | High | `return`, `break`, or `continue` that escapes a JavaScript/TypeScript or Python `finally` suite |
@@ -581,7 +584,7 @@ Only after the syntax/fact rules are stable:
 | `complexity: 10` | Shipped as `maintainability/decision-complexity`; recommended threshold 8, because Godlint counts a multiway branch once rather than once per `case` and the ESLint number does not transfer |
 | `curly: all` | Delegate to ESLint, Biome, or formatter/language style tooling; Rust and Python do not share this syntax policy |
 | `no-restricted-syntax(loadConfig)` | Implement as `architecture/restricted-call` with configured allowed paths |
-| `unicorn/prevent-abbreviations` | Future opt-in `style/identifier-terms`; medium confidence because domain vocabulary needs project-specific allow-lists |
+| `unicorn/prevent-abbreviations` | Shipped `style/restricted-binding-name` for exact configured JS/TS binding names. Inferring abbreviations remains out of scope |
 | `unicorn/filename-case` | Future `architecture/filename-case`; scoped paths and generated-file exemptions required |
 | `padding-line-between-statements` | Delegate to formatting/style tooling; do not add a fragile cross-language whitespace rule |
 | Type-aware `typescript-eslint` rules | Defer to the TypeScript semantic phase; Godlint must never claim type-aware parity from syntax alone |

@@ -21,6 +21,7 @@ impl Config {
             Self::validate_module_independence_rule,
             Self::validate_forbidden_dependency_rule,
             Self::validate_filename_case_rule,
+            Self::validate_forbidden_filename_rule,
             Self::validate_branch_naming_rule,
             Self::validate_accepted_adr_immutable_rule,
             Self::validate_no_production_log_rule,
@@ -28,6 +29,7 @@ impl Config {
             Self::validate_direct_environment_read_rule,
             Self::validate_no_test_helper_rule,
             Self::validate_unused_suppression_rule,
+            Self::validate_binding_names,
             Self::validate_no_environment_literal_rule,
         ]
         .iter()
@@ -46,6 +48,26 @@ impl Config {
             return Err(ConfigError::UnusedSuppressionDefeated);
         }
 
+        Ok(())
+    }
+
+    fn validate_binding_names(&self) -> Result<(), ConfigError> {
+        let Some(rule) = &self.rules.restricted_binding_name else {
+            return Ok(());
+        };
+
+        if rule
+            .names
+            .iter()
+            .any(|name| name.is_empty() || name.contains(char::is_whitespace))
+        {
+            return Err(ConfigError::InvalidBindingName);
+        }
+        if any_blank(&rule.only_in) || any_blank(&rule.allow_in) {
+            return Err(ConfigError::BlankAllowIn {
+                rule: "style/restricted-binding-name",
+            });
+        }
         Ok(())
     }
 
@@ -201,6 +223,23 @@ impl Config {
                     name: package.name.clone(),
                 });
             }
+        }
+
+        Ok(())
+    }
+
+    fn validate_forbidden_filename_rule(&self) -> Result<(), ConfigError> {
+        let Some(rule) = &self.rules.forbidden_filename else {
+            return Ok(());
+        };
+
+        if any_blank(&rule.names) || rule.names.iter().any(|name| name.contains(['/', '\\'])) {
+            return Err(ConfigError::InvalidForbiddenFilename);
+        }
+        if any_blank(&rule.only_in) || any_blank(&rule.allow_in) {
+            return Err(ConfigError::BlankAllowIn {
+                rule: "architecture/forbidden-filename",
+            });
         }
 
         Ok(())

@@ -1,0 +1,7 @@
+version: 1
+rules:
+  architecture/forbidden-filename:
+    severity: error
+    names: [shared.go, shared.js, shared.py, shared.rs, shared.ts]
+    only-in: ["src/**"]
+    allow-in: ["src/legacy/**"]

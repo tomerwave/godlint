@@ -23,6 +23,7 @@ mod javascript;
 pub mod manifest;
 mod metrics;
 mod python;
+mod rejection;
 mod rust;
 mod typescript;
 mod vocabulary;
@@ -37,6 +38,10 @@ pub struct SourceFacts {
 impl SourceFacts {
     pub fn source(&self) -> &SourceFile {
         &self.source
+    }
+
+    pub fn first_local_statement(&self) -> Option<SourceRange> {
+        self.collected.first_local_statement
     }
 
     pub fn unparsed(&self) -> &[SourceRange] {
@@ -69,6 +74,10 @@ impl SourceFacts {
 
     pub fn finally_blocks(&self) -> &[FinallyFact] {
         &self.collected.finally_blocks
+    }
+
+    pub(crate) fn binding_names(&self) -> &[SourceRange] {
+        &self.collected.binding_names
     }
 
     pub fn conditions(&self) -> &[ConditionFact] {
@@ -127,7 +136,12 @@ pub(crate) fn analyze_with(
     vocabulary: Vocabulary,
 ) -> Result<SourceFacts, AnalyzerError> {
     let tree = parse(source, language)?;
-    let mut collected = Collected::default();
+    let mut collected = Collected {
+        first_local_statement: ecmascript::first_local_statement(tree.root_node())
+            .map(|node| node_range(node, source))
+            .transpose()?,
+        ..Collected::default()
+    };
 
     collect_source_facts(tree.root_node(), source, &vocabulary, &mut collected)?;
 
@@ -162,6 +176,7 @@ fn parse(
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 struct Collected {
+    first_local_statement: Option<SourceRange>,
     unparsed: Vec<SourceRange>,
     accesses: Vec<AccessFact>,
     functions: Vec<FunctionFact>,
@@ -169,6 +184,7 @@ struct Collected {
     comments: Vec<CommentFact>,
     lint_attributes: Vec<LintAttributeFact>,
     calls: Vec<CallFact>,
+    binding_names: Vec<SourceRange>,
     conditions: Vec<ConditionFact>,
     error_handlers: Vec<ErrorHandlerFact>,
     finally_blocks: Vec<FinallyFact>,
@@ -183,6 +199,7 @@ impl Collected {
         source: &SourceFile,
         vocabulary: &Vocabulary,
     ) -> Result<(), AnalyzerError> {
+        self.binding_names.extend(binding_range(node, source)?);
         self.absorb_declarations(node, source, vocabulary)?;
         self.absorb_references(node, source, vocabulary)
     }
@@ -253,6 +270,20 @@ impl Collected {
         self.imports.extend(import_fact(node, source, vocabulary)?);
 
         Ok(())
+    }
+}
+
+fn binding_range(
+    node: Node<'_>,
+    source: &SourceFile,
+) -> Result<Option<SourceRange>, AnalyzerError> {
+    match source.language() {
+        Language::JavaScript | Language::TypeScript => {
+            ecmascript::binding_name(node, source.source())
+                .map(|binding| node_range(binding, source))
+                .transpose()
+        }
+        _ => Ok(None),
     }
 }
 
@@ -466,7 +497,10 @@ fn function_fact(
             is_abstract: (vocabulary.is_abstract)(node, text),
         },
     )
-    .map(Some)
+    .map(|mut function| {
+        function.silent_rejection = rejection::silent(node, text);
+        Some(function)
+    })
     .map_err(|error| AnalyzerError::InvalidFunction {
         path: source.path().to_path_buf(),
         source: error,

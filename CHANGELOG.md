@@ -7,6 +7,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [0.16.0] - 2026-12-19
+
+### Added
+
+- `architecture/forbidden-filename` checks exact source basenames listed by the repository.
+- `architecture/reexports-only` checks JavaScript and TypeScript entry points selected by the repository.
+- `style/restricted-binding-name` checks configured simple JavaScript and TypeScript binding names.
+- `reliability/silent-rejection` flags inline rejection handlers that discard failures.
+  This syntax check is opt-in because a fallback can be intentional.
+
+Existing configurations need no changes. The recommended suite supplies no forbidden names
+or entry points. Consumers constructing the Rust `Rules` struct directly should use
+`..Default::default()` for the additional fields.
+
 ## [0.15.1] - 2026-12-19
 
 ### Fixed

@@ -77,7 +77,7 @@ copy of each procedure, not three.
 ## Current implementation status
 
 The workspace, CLI, configuration validation and discovery, source discovery, and
-thirty-seven rules are implemented across eight families; [the rule reference](docs/rules.md)
+the rule catalogue are implemented; [the rule reference](docs/rules.md)
 lists every one, and its support matrix records which languages each covers. CI dogfoods all of
 them against this repository through `godlint check .`. Function, comment, call, access, import,
 condition, test and assertion facts exist; the repository dependency graph does not. Do not add

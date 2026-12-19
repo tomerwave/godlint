@@ -22,10 +22,12 @@ pub enum ConfigError {
     UnknownSuite {
         name: String,
     },
+    InvalidBindingName,
     InvalidRestrictedCallName,
     InvalidRestrictedImportName,
     InvalidLayerName,
     InvalidPackageName,
+    InvalidForbiddenFilename,
     EmptyNamingScope {
         case: String,
     },
@@ -91,6 +93,12 @@ const BRANCH_NAMING_INVALID: &str =
 const ACCEPTED_ADR_INVALID: &str = "git/accepted-adr-immutable directory must not be blank, and \
 accepted and superseded must each name at least one status and no blank one";
 
+const INVALID_BINDING: &str =
+    "style/restricted-binding-name names must be nonempty and contain no whitespace";
+
+const INVALID_FILENAME: &str =
+    "architecture/forbidden-filename names must be nonblank filenames without path separators";
+
 impl fmt::Display for ConfigError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -99,11 +107,7 @@ impl fmt::Display for ConfigError {
             Self::UnsupportedVersion { version } => {
                 write!(formatter, "unsupported configuration version: {version}")
             }
-            Self::UnknownSuite { name } => write!(
-                formatter,
-                "unknown suite {name}; available suites are {}",
-                suites::names().collect::<Vec<_>>().join(", ")
-            ),
+            Self::UnknownSuite { name } => unknown_suite(formatter, name),
             Self::DuplicateRestrictedCallName { name } => {
                 duplicate(formatter, "architecture/restricted-call", name)
             }
@@ -119,10 +123,12 @@ impl fmt::Display for ConfigError {
             Self::UnusedSuppressionDefeated => formatter.write_str(UNUSED_SUPPRESSION_ALWAYS_ON),
             Self::InvalidTodoMarkers => formatter.write_str(TODO_MARKERS_REQUIRED),
             Self::InvalidTodoReferencePrefixes => formatter.write_str(TODO_PREFIXES_REQUIRED),
+            Self::InvalidBindingName => formatter.write_str(INVALID_BINDING),
             Self::InvalidRestrictedCallName => formatter.write_str(CALL_NAME_REQUIRED),
             Self::InvalidRestrictedImportName => formatter.write_str(IMPORT_NAME_REQUIRED),
             Self::InvalidLayerName => formatter.write_str(LAYER_NAME_REQUIRED),
             Self::InvalidPackageName => formatter.write_str(PACKAGE_NAME_REQUIRED),
+            Self::InvalidForbiddenFilename => formatter.write_str(INVALID_FILENAME),
             Self::EmptyNamingScope { case } => write!(
                 formatter,
                 "architecture/filename-case scope for {case} {SCOPE_NAMES_NOTHING}"
@@ -143,6 +149,14 @@ impl fmt::Display for ConfigError {
     }
 }
 
+fn unknown_suite(formatter: &mut fmt::Formatter<'_>, name: &str) -> fmt::Result {
+    write!(
+        formatter,
+        "unknown suite {name}; available suites are {}",
+        suites::names().collect::<Vec<_>>().join(", ")
+    )
+}
+
 fn duplicate(formatter: &mut fmt::Formatter<'_>, rule: &str, name: &str) -> fmt::Result {
     write!(
         formatter,
@@ -161,12 +175,14 @@ impl Error for ConfigError {
             | Self::InvalidTodoMarkers
             | Self::InvalidTodoReferencePrefixes
             | Self::UnknownSuite { .. }
+            | Self::InvalidBindingName
             | Self::InvalidRestrictedCallName
             | Self::DuplicateRestrictedCallName { .. }
             | Self::InvalidRestrictedImportName
             | Self::DuplicateRestrictedImportName { .. }
             | Self::InvalidLayerName
             | Self::InvalidPackageName
+            | Self::InvalidForbiddenFilename
             | Self::EmptyNamingScope { .. }
             | Self::DuplicatePackageName { .. }
             | Self::EmptyLayer { .. }

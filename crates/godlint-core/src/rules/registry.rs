@@ -11,8 +11,9 @@ use crate::{
         exact_versions::ExactVersions, explicit_timer_delay::ExplicitTimerDelay,
         explicit_workflow_permissions::ExplicitWorkflowPermissions, file_size::FileSize,
         filename_case::FilenameCase, forbidden_dependency::ForbiddenDependency,
-        frozen_lockfile_install::FrozenLockfileInstall, function_nesting::FunctionNesting,
-        function_size::FunctionSize, function_statements::FunctionStatements,
+        forbidden_filename::ForbiddenFilename, frozen_lockfile_install::FrozenLockfileInstall,
+        function_nesting::FunctionNesting, function_size::FunctionSize,
+        function_statements::FunctionStatements,
         hardcoded_container_credentials::HardcodedContainerCredentials, line_length::LineLength,
         lockfile_version_drift::LockfileVersionDrift, module_independence::ModuleIndependence,
         network_timeout_required::NetworkTimeoutRequired, no_commented_code::NoCommentedCode,
@@ -33,12 +34,13 @@ use crate::{
         pin_third_party_actions::PinThirdPartyActions,
         pulumi_protect_stateful::PulumiProtectStateful,
         pulumi_unchecked_config::PulumiUncheckedConfig,
-        redundant_catch_rethrow::RedundantCatchRethrow, restricted_call::RestrictedCall,
+        redundant_catch_rethrow::RedundantCatchRethrow, reexports_only::ReexportsOnly,
+        restricted_binding_name::RestrictedBindingName, restricted_call::RestrictedCall,
         restricted_import::RestrictedImport, return_count::ReturnCount,
-        secrets_inherit::SecretsInherit, stale_action_refs::StaleActionRefs,
-        template_injection::TemplateInjection, todo_requires_reference::TodoRequiresReference,
-        unredacted_secrets::UnredactedSecrets, untrusted_github_env::UntrustedGithubEnv,
-        unused_suppression::UnusedSuppression,
+        secrets_inherit::SecretsInherit, silent_rejection::SilentRejection,
+        stale_action_refs::StaleActionRefs, template_injection::TemplateInjection,
+        todo_requires_reference::TodoRequiresReference, unredacted_secrets::UnredactedSecrets,
+        untrusted_github_env::UntrustedGithubEnv, unused_suppression::UnusedSuppression,
         workflow_condition_complexity::WorkflowConditionComplexity,
         workflow_line_length::WorkflowLineLength,
         workflow_no_shellcheck_disable::WorkflowNoShellcheckDisable,
@@ -109,7 +111,9 @@ registrations! {
     NoCommittedSecretFile => no_committed_secret_file, true;
     NoCommentedCode => no_commented_code, true;
     NoDuplicateString => no_duplicate_string, true;
+    RestrictedBindingName => restricted_binding_name, true;
     NoEnvironmentLiteral => no_environment_literal, true;
+    SilentRejection => silent_rejection, true;
     RedundantCatchRethrow => redundant_catch_rethrow, true;
     NoInternalImport => no_internal_import, true;
     NoShellCommand => no_shell_command, true;
@@ -123,6 +127,7 @@ registrations! {
     ForbiddenDependency => forbidden_dependency, true;
     ModuleIndependence => module_independence, true;
     FilenameCase => filename_case, true;
+    ForbiddenFilename => forbidden_filename, true;
     BranchNaming => branch_naming, false;
     AcceptedAdrImmutable => accepted_adr_immutable, false;
     LockfileVersionDrift => lockfile_version_drift, true;
@@ -147,6 +152,7 @@ registrations! {
     WorkflowNoShellcheckDisable => workflow_no_shellcheck_disable, true;
     LineLength => line_length, true;
     NoTestInSource => no_test_in_source, true;
+    ReexportsOnly => reexports_only, true;
     NoShellcheckDisable => no_shellcheck_disable, true;
 }
 

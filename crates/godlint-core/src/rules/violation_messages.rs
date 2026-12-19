@@ -1,3 +1,5 @@
+use std::fmt;
+
 pub(super) const DYNAMIC_EXECUTION: &str =
     "executes dynamically generated code; use an explicit, reviewed boundary instead.";
 
@@ -23,6 +25,7 @@ pub(super) const UNCHECKED_CONFIG: &str = "casts configuration to its type argum
 pub(super) const NETWORK_TIMEOUT: &str =
     "has no explicit timeout; bound network calls so they cannot wait forever.";
 pub(super) const NO_CONTROL_FLOW_IN_FINALLY: &str = "A finally block contains escaping control flow; return, break, and continue can suppress errors or skip cleanup.";
+pub(super) const SILENT_REJECTION: &str = "The rejection callback discards the failure. Report it, propagate it or return an explicit recovery result.";
 pub(super) const REDUNDANT_CATCH_RETHROW: &str =
     "This handler only rethrows the caught error; remove it or add useful handling or context.";
 pub(super) const EDITED_ACCEPTED_ADR: &str = concat!(
@@ -47,6 +50,11 @@ pub(super) const SHELLCHECK_DISABLED: &str = concat!(
     "variable or reading words into an array with read -ra."
 );
 pub(super) const LONG_LINE: &str = "(max 100); break it up, or name a part of it in a variable.";
+pub(super) const LOCAL_STATEMENT: &str = concat!(
+    "This entry point allows only direct re-exports. ",
+    "Move local code to its owning module and use export ... from here."
+);
+
 pub(super) const TEST_IN_SOURCE: &str = concat!(
     "This test lives inside a src/ folder; move it to a tests/ folder so source holds only ",
     "shipped code and the test exercises the public interface."
@@ -134,3 +142,42 @@ pub(super) const WORKFLOW_COMMENT_NOT_PERMITTED: &str =
 
 pub(super) const LINT_SUPPRESSION: &str =
     "silences a check; fix the code, or fix the rule upstream, instead of suppressing it.";
+
+pub(super) fn filename_case(
+    formatter: &mut fmt::Formatter<'_>,
+    name: &str,
+    case: &str,
+) -> fmt::Result {
+    write!(formatter, "{name} is not {case}; rename the file to match.")
+}
+
+pub(super) fn accepted_adr_status(
+    formatter: &mut fmt::Formatter<'_>,
+    superseded: &[String],
+) -> fmt::Result {
+    write!(
+        formatter,
+        "This ADR was accepted on the base, so its status may only change to one starting with {}.",
+        superseded
+            .iter()
+            .map(|status| format!("\"{status}\""))
+            .collect::<Vec<_>>()
+            .join(" or ")
+    )
+}
+
+pub(super) fn branch_name(
+    formatter: &mut fmt::Formatter<'_>,
+    name: &str,
+    types: &[String],
+) -> fmt::Result {
+    write!(
+        formatter,
+        "{name} is not a permitted branch name; use one of {} followed by a lowercase slug.",
+        types
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}

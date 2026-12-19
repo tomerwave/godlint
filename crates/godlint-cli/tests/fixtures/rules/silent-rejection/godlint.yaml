@@ -1,0 +1,6 @@
+version: 1
+rules:
+  reliability/silent-rejection:
+    severity: error
+    only-in: ["src/**"]
+    allow-in: ["src/cache.ts"]

@@ -1,0 +1,6 @@
+version: 1
+rules:
+  architecture/reexports-only:
+    severity: error
+    entry-points: ["src/public.*"]
+    allow-in: ["src/public.legacy.ts"]

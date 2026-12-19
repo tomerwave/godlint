@@ -1,0 +1,6 @@
+exit-code: 1
+
+stdout: |
+  src/public.js:2:1: error[architecture/reexports-only] This entry point allows only direct re-exports. Move local code to its owning module and use export ... from here.
+  src/public.ts:2:1: error[architecture/reexports-only] This entry point allows only direct re-exports. Move local code to its owning module and use export ... from here.
+stderr: ""

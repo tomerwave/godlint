@@ -1,0 +1,10 @@
+exit-code: 1
+
+stdout: |
+  src/shared.go:1:1: error[architecture/forbidden-filename] This repository forbids the filename shared.go. Rename the file to describe its responsibility.
+  src/shared.js:1:1: error[architecture/forbidden-filename] This repository forbids the filename shared.js. Rename the file to describe its responsibility.
+  src/shared.py:1:1: error[architecture/forbidden-filename] This repository forbids the filename shared.py. Rename the file to describe its responsibility.
+  src/shared.rs:1:1: error[architecture/forbidden-filename] This repository forbids the filename shared.rs. Rename the file to describe its responsibility.
+  src/shared.ts:1:1: error[architecture/forbidden-filename] This repository forbids the filename shared.ts. Rename the file to describe its responsibility.
+
+stderr: ""

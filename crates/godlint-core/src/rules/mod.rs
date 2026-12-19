@@ -32,6 +32,7 @@ pub mod explicit_workflow_permissions;
 pub mod file_size;
 pub mod filename_case;
 pub mod forbidden_dependency;
+pub mod forbidden_filename;
 pub mod frozen_lockfile_install;
 pub mod function_nesting;
 pub mod function_size;
@@ -81,8 +82,10 @@ mod process;
 pub mod pulumi_protect_stateful;
 pub mod pulumi_unchecked_config;
 pub mod redundant_catch_rethrow;
+pub mod reexports_only;
 mod reference;
 mod scoped;
+pub mod silent_rejection;
 mod violation;
 
 pub(crate) use reference::when_configured;
@@ -94,6 +97,7 @@ pub use reference::{
     evaluate_workflow_rule,
 };
 mod registry;
+pub mod restricted_binding_name;
 pub mod restricted_call;
 pub mod restricted_import;
 pub mod return_count;
@@ -423,6 +427,7 @@ const EVALUATORS: &[Evaluator] = &[
     return_count::evaluate,
     function_statements::evaluate,
     no_comments::evaluate,
+    restricted_binding_name::evaluate,
     restricted_call::evaluate,
     no_dynamic_execution::evaluate,
     direct_environment_read::evaluate,
@@ -437,6 +442,7 @@ const EVALUATORS: &[Evaluator] = &[
     pulumi_protect_stateful::evaluate,
     pulumi_unchecked_config::evaluate,
     no_control_flow_in_finally::evaluate,
+    silent_rejection::evaluate,
     redundant_catch_rethrow::evaluate,
     no_commented_code::evaluate,
     no_duplicate_string::evaluate,
@@ -454,8 +460,10 @@ const EVALUATORS: &[Evaluator] = &[
     module_independence::evaluate,
     forbidden_dependency::evaluate,
     filename_case::evaluate,
+    forbidden_filename::evaluate,
     boolean_arguments::evaluate,
     no_test_in_source::evaluate,
+    reexports_only::evaluate,
 ];
 
 pub fn evaluate(input: Evaluation<'_>, config: &Config, today: Date) -> Vec<Finding> {

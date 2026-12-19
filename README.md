@@ -70,7 +70,7 @@ That is enough to enforce the recommended policy locally and in CI.
 
 ## What it enforces
 
-Godlint ships 25 rules for:
+Godlint ships rules for:
 
 - architecture and module boundaries;
 - restricted imports, calls and dependencies;

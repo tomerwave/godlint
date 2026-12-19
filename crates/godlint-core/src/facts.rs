@@ -245,6 +245,7 @@ pub struct ConditionFact {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FunctionFact {
+    pub(crate) silent_rejection: bool,
     source: SourceFile,
     name: Option<String>,
     details: FunctionFactDetails,
@@ -505,6 +506,7 @@ impl FunctionFact {
         Ok(Self {
             source,
             name,
+            silent_rejection: false,
             details,
         })
     }

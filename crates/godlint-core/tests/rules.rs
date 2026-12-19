@@ -43,6 +43,9 @@ mod explicit_timer_delay;
 #[path = "rules/no_control_flow_in_finally.rs"]
 mod no_control_flow_in_finally;
 
+#[path = "rules/silent_rejection.rs"]
+mod silent_rejection;
+
 #[path = "rules/redundant_catch_rethrow.rs"]
 mod redundant_catch_rethrow;
 
@@ -60,6 +63,8 @@ mod no_environment_literal;
 
 #[path = "rules/filename_case.rs"]
 mod filename_case;
+#[path = "rules/forbidden_filename.rs"]
+mod forbidden_filename;
 
 #[path = "rules/file_size.rs"]
 mod file_size;
@@ -187,6 +192,8 @@ mod return_count;
 #[path = "rules/restricted_import.rs"]
 mod restricted_import;
 
+#[path = "rules/restricted_binding_name.rs"]
+mod restricted_binding_name;
 #[path = "rules/restricted_call.rs"]
 mod restricted_call;
 
@@ -222,3 +229,6 @@ mod workflow_no_shellcheck_disable;
 
 #[path = "rules/no_test_in_source.rs"]
 mod no_test_in_source;
+
+#[path = "rules/reexports_only.rs"]
+mod reexports_only;
