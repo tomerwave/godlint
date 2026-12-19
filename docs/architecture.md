@@ -33,6 +33,12 @@ expected: read it here.
 
 ## Facts
 
+`SourceFacts::first_local_statement()` stores at most one range. The JavaScript and
+TypeScript analyzer uses the existing syntax tree to find the first top-level statement
+that is neither a direct re-export nor an empty statement. Comments and syntax errors
+do not count. The analyzer returns no range for other grammars. The
+`architecture/reexports-only` rule selects the entry points through project globs.
+
 Language adapters retain native AST and parser details. They emit a small shared fact
 model that rules consume without a universal AST. `FunctionFact`, `CommentFact`, `CallFact`,
 `AccessFact`, `ErrorHandlerFact`, `ImportFact`, and `TestFact` exist today. `CallFact` records a

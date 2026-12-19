@@ -1,0 +1,6 @@
+version: 1
+rules:
+  style/restricted-binding-name:
+    severity: error
+    names: [tmp, x]
+    allow-in: ["vendor/**"]

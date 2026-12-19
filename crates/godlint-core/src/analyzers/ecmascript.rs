@@ -398,3 +398,67 @@ fn import(node: Node<'_>) -> Option<Node<'_>> {
         .flatten()
         .and_then(|string| string.named_child(0))
 }
+
+pub(super) fn first_local_statement(root: Node<'_>) -> Option<Node<'_>> {
+    if root.kind() != "program" {
+        return None;
+    }
+    let mut cursor = root.walk();
+    root.named_children(&mut cursor)
+        .filter(|statement| !statement.has_error())
+        .find(|statement| match statement.kind() {
+            "comment" | "empty_statement" => false,
+            "export_statement" => statement.child_by_field_name("source").is_none(),
+            _ => true,
+        })
+}
+
+pub(super) fn binding_name<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>> {
+    let binding = match node.kind() {
+        "variable_declarator" => variable_name(node),
+        "arrow_function" => node.child_by_field_name("parameter"),
+        "required_parameter" | "optional_parameter" | "identifier" | "assignment_pattern"
+        | "rest_pattern" => parameter_binding(node, source),
+        _ => None,
+    };
+    binding.filter(|name| name.kind() == "identifier")
+}
+
+fn variable_name(node: Node<'_>) -> Option<Node<'_>> {
+    let owner = node.parent()?.parent()?;
+    if matches!(
+        owner.kind(),
+        "for_statement" | "export_statement" | "ambient_declaration"
+    ) {
+        return None;
+    }
+    node.child_by_field_name("name")
+}
+
+fn parameter_binding<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>> {
+    let parameters = node.parent()?;
+    if parameters.kind() != "formal_parameters" || !is_function(parameters.parent()?.kind()) {
+        return None;
+    }
+    parameter_pattern(node, source).and_then(simple_parameter)
+}
+
+fn simple_parameter(pattern: Node<'_>) -> Option<Node<'_>> {
+    if pattern.kind() == "rest_pattern" {
+        return pattern.named_child(0);
+    }
+    Some(pattern)
+}
+
+fn parameter_pattern<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>> {
+    match node.kind() {
+        "required_parameter" | "optional_parameter" => {
+            if parameter_carries_modifier(node, source) {
+                return None;
+            }
+            node.child_by_field_name("pattern")
+        }
+        "assignment_pattern" => node.child_by_field_name("left"),
+        _ => Some(node),
+    }
+}

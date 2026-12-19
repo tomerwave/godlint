@@ -148,10 +148,12 @@ pub enum Violation {
         callee: String,
     },
     NoControlFlowInFinally,
+    SilentRejection,
     RedundantCatchRethrow,
     CommittedSecretFile,
     ShellcheckDisabled,
     TestInSource,
+    LocalStatement,
     LongLine {
         length: usize,
     },
@@ -165,6 +167,9 @@ pub enum Violation {
     CommentedCode,
     DuplicateString {
         value: String,
+    },
+    RestrictedBindingName {
+        name: String,
     },
     EnvironmentLiteral {
         value: String,
@@ -184,6 +189,9 @@ pub enum Violation {
     },
     ForbiddenDependency {
         package: String,
+    },
+    ForbiddenFilename {
+        name: String,
     },
     FilenameCase {
         name: String,
@@ -339,6 +347,10 @@ impl fmt::Display for Violation {
             Self::DynamicExecution { callee } => write!(formatter, "{callee} {DYNAMIC_EXECUTION}"),
             Self::DirectEnvironmentRead { target } => environment(formatter, target),
             Self::TimerWithoutDelay { callee } => write!(formatter, "{callee} {TIMER_DELAY}"),
+            Self::ForbiddenFilename { name } => write!(
+                formatter,
+                "This repository forbids the filename {name}. Rename the file to describe its responsibility."
+            ),
             Self::FilenameCase { name, case } => filename_case(formatter, name, case),
             Self::InvalidBranchName { name, types } => branch_name(formatter, name, types),
             Self::DependencyPolicy { message } => formatter.write_str(message),
@@ -384,15 +396,18 @@ impl fmt::Display for Violation {
             Self::UnprotectedStatefulResource { resource } => write!(formatter, "{resource} {UNPROTECTED_STATEFUL_RESOURCE}"),
             Self::UncheckedConfig { callee } => write!(formatter, "{callee} {UNCHECKED_CONFIG}"),
             Self::NoControlFlowInFinally => formatter.write_str(NO_CONTROL_FLOW_IN_FINALLY),
+            Self::SilentRejection => formatter.write_str(SILENT_REJECTION),
             Self::RedundantCatchRethrow => formatter.write_str(REDUNDANT_CATCH_RETHROW),
             Self::CommittedSecretFile => formatter.write_str(COMMITTED_SECRET_FILE),
             Self::ShellcheckDisabled => formatter.write_str(SHELLCHECK_DISABLED),
+            Self::LocalStatement => formatter.write_str(LOCAL_STATEMENT),
             Self::TestInSource => formatter.write_str(TEST_IN_SOURCE),
             Self::LongLine { length } => write!(formatter, "Line has {length} characters {LONG_LINE}"),
             Self::BooleanArguments { callee, count } => write!(formatter, "{callee} gets {count} {BOOLEAN_ARGUMENTS}"),
             Self::ComplexWorkflowCondition { expression } => write!(formatter, "\"{expression}\" {COMPLEX_WORKFLOW_CONDITION}"),
             Self::CommentedCode => formatter.write_str(COMMENTED_CODE),
             Self::DuplicateString { value } => write!(formatter, "\"{value}\" {DUPLICATE_STRING}"),
+            Self::RestrictedBindingName { name } => write!(formatter, "Binding `{name}` is restricted here. Rename it to describe its role."),
             Self::EnvironmentLiteral { value, name } => environment_literal(formatter, value, name),
             Self::InsecureRandom { callee, secure } => insecure_random(formatter, callee, secure),
         }
@@ -433,34 +448,6 @@ fn overprovisioned_secrets(formatter: &mut fmt::Formatter<'_>, setting: &str) ->
     write!(
         formatter,
         "{setting} receives the whole secrets context; pass only the named secret it needs."
-    )
-}
-
-fn filename_case(formatter: &mut fmt::Formatter<'_>, name: &str, case: &str) -> fmt::Result {
-    write!(formatter, "{name} is not {case}; rename the file to match.")
-}
-
-fn accepted_adr_status(formatter: &mut fmt::Formatter<'_>, superseded: &[String]) -> fmt::Result {
-    write!(
-        formatter,
-        "This ADR was accepted on the base, so its status may only change to one starting with {}.",
-        superseded
-            .iter()
-            .map(|status| format!("\"{status}\""))
-            .collect::<Vec<_>>()
-            .join(" or ")
-    )
-}
-
-fn branch_name(formatter: &mut fmt::Formatter<'_>, name: &str, types: &[String]) -> fmt::Result {
-    write!(
-        formatter,
-        "{name} is not a permitted branch name; use one of {} followed by a lowercase slug.",
-        types
-            .iter()
-            .map(String::as_str)
-            .collect::<Vec<_>>()
-            .join(", ")
     )
 }
 

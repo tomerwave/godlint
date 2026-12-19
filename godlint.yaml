@@ -26,3 +26,8 @@ exclude:
 
 suites:
   - recommended@1
+
+rules:
+  reliability/silent-rejection:
+    severity: warning
+    only-in: ["crates/**"]

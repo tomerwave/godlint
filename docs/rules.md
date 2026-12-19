@@ -1,6 +1,6 @@
 # Rule reference
 
-Sixty-four rules are implemented. Every one has an identifier of the form `family/name`, which is
+Seventy-eight rules are implemented. Every one has an identifier of the form `family/name`, which is
 what a configuration entry and a suppression directive both name. [The rule roadmap](rule-roadmap.md)
 records the families still to come, and the reasoning behind each threshold `recommended@1` sets.
 [Language support](#language-support) records which languages each rule covers.
@@ -21,10 +21,12 @@ enforced there.
 | --- | --- | --- | --- | --- | --- | --- |
 | `architecture/dependency-boundary` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/filename-case` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `architecture/forbidden-filename` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/module-independence` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/no-environment-literal` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/no-internal-import` | ✓ | ✓ | — | — | — | — |
 | `architecture/no-opener-command` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `architecture/reexports-only` | ✓ | · | · | — | — | — |
 | `architecture/restricted-call` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `architecture/restricted-import` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `ci/bot-conditions` | — | — | — | — | ✓ | — |
@@ -74,6 +76,7 @@ enforced there.
 | `policy/no-lint-suppression` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `policy/todo-requires-reference` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `policy/unused-suppression` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `reliability/silent-rejection` | ✓ | — | — | — | — | — |
 | `reliability/empty-error-handler` | ✓ | ✓ | — | — | — | — |
 | `reliability/explicit-timer-delay` | ✓ | — | — | ✓ | — | — |
 | `reliability/network-timeout-required` | — | ✓ | — | ✓ | — | — |
@@ -84,6 +87,7 @@ enforced there.
 | `security/no-shell-command` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `security/no-weak-hash` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `style/no-comments` | ✓ | ✓ | ✓ | ✓ | — | — |
+| `style/restricted-binding-name` | ✓ | · | · | · | — | — |
 | `testing/assertion-required` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `testing/no-empty-test` | ✓ | ✓ | ✓ | ✓ | — | — |
 | `testing/no-focused-test` | ✓ | — | — | — | — | — |
@@ -219,7 +223,17 @@ suppress, and the finding is how the exception stays visible. `recommended@1` en
 
 | Rule | What it reports |
 | --- | --- |
+| `style/restricted-binding-name` | A simple variable or parameter declared with a name the repository restricts |  |
 | `style/no-comments` | Commentary where the code should speak for itself |  |
+
+`style/restricted-binding-name` reports exact, case-sensitive matches in simple JavaScript and
+TypeScript variable declarations and function parameters, including arrow callbacks, default
+parameters and named rest parameters. It checks the declaration once, including file-scope
+declarations. It skips direct exports, ambient declarations, classic `for` initializers, loop
+bindings in `for…in` and `for…of`, destructuring, parameter properties and type signatures.
+It does not follow later exports, decode identifier escapes or infer a binding's meaning.
+`recommended@1` supplies an empty name list. Configure `names` and narrow the paths to a team
+convention, for example allowing coordinate names in a geometry module.
 
 ## Security
 
@@ -473,6 +487,7 @@ suppression cannot reach it, because comment facts come from source files and no
 | Rule | What it reports |
 | --- | --- |
 | `reliability/explicit-timer-delay` | A JavaScript or TypeScript timer that omits its millisecond delay |  |
+| `reliability/silent-rejection` | An inline rejection callback with no action or only an empty fallback | opt-in |
 | `reliability/empty-error-handler` | An error handler whose body discards the error |  |
 | `reliability/network-timeout-required` | A known Python network client call without an explicit timeout |  |
 
@@ -488,6 +503,29 @@ A body that evaluates anything else is left alone, including a lone string liter
 
 Rust is out of scope. It has no `catch`, and a discarded `Result` is `reliability/ignored-error` on
 [the roadmap](rule-roadmap.md) rather than this rule.
+
+### Silent rejection callbacks
+
+`reliability/silent-rejection` is opt-in. It checks JavaScript and TypeScript arrow functions and
+function expressions passed directly as the first argument to `.catch` or the second to `.then`.
+It reports an empty body, a bare return, or a body returning just `null`, `undefined` or an
+empty array. Comments do not count as handling the failure.
+
+```yaml
+rules:
+  reliability/silent-rejection:
+    severity: warning
+    only-in: ["src/imports/**"]
+    allow-in: ["src/imports/optional-cache.ts"]
+```
+
+For example, `load().then(read, () => [])` makes a failed read look like an empty result.
+`load().catch(error => { report(error); return []; })` records the failure and stays silent.
+Use a warning where an empty result can be intentional. The check uses the written method name
+and cannot prove that a receiver is a Promise or that a fallback loses information. A custom
+`.catch` method can match too. Named callbacks, computed properties, arguments after a spread,
+and handlers with multiple statements are outside the check. Omitting `only-in` checks all
+eligible files. The rule does not change `recommended@1` or `reliability/empty-error-handler`.
 
 ## Testing
 
@@ -768,8 +806,10 @@ to the generator. `allow-in` and `only-in` take the manifest's path.
 | `architecture/no-internal-import` | An import that reaches past a package's public surface: a path segment named `internal`, `private`, `impl` or `_internal`, a Python segment beginning with `_`, or a build-output segment `dist`, `src` or `build`, which reports at warning. `allow` exempts a module the project must reach into |  |
 | `architecture/restricted-import` | An import of a module a repository puts behind a boundary |  |
 | `architecture/dependency-boundary` | A dependency that runs against the declared layer order |  |
+| `architecture/reexports-only` | A local statement in a JavaScript or TypeScript entry point reserved for direct re-exports |  |
 | `architecture/module-independence` | A dependency between modules declared independent of each other |  |
 | `architecture/filename-case` | A file name that does not follow the convention for its extension or scope |  |
+| `architecture/forbidden-filename` | A source file with a basename explicitly forbidden by this repository |  |
 | `architecture/no-opener-command` | The operating system's "open this file or URL" command launched as a subprocess — `open`, `xdg-open`, `gnome-open`, `kde-open`, `wslview`, `explorer`, `start`, `gio open`, `rundll32 url.dll` or `cmd /c start` — instead of a maintained opener library. `allow-in` exempts a developer script |  |
 | `architecture/no-environment-literal` | A string literal naming a deployment environment from `names`, such as `"api.staging.example.com"`: one build is given one environment through configuration, so code holds no table of per-environment hosts or keys. Silent until `names` is set; `allow-in` exempts the configuration module that does the mapping |  |
 
@@ -831,6 +871,23 @@ layout it does not currently see.
 Rust is out of scope. Module privacy there is enforced by the compiler, so a module you are able to
 import is one its author made public, and there is no reaching past anything to report.
 
+`architecture/reexports-only` checks only JavaScript and TypeScript modules selected by
+`entry-points`. The recommended suite selects none. List the paths that your project reserves
+for public re-exports, leaving executable entry points outside the selection.
+
+```yaml
+rules:
+  architecture/reexports-only:
+    severity: error
+    entry-points: ["packages/*/src/index.ts", "src/public.js"]
+```
+
+Direct exports such as `export * from "./math"`, `export { default as sum } from "./sum"`,
+`export type { Amount } from "./money"` and `export * as api from "./api"` are valid.
+Comments, blank files and empty statements are allowed. The first other top-level statement is
+reported, including imports, declarations, directives, local exports and CommonJS assignments.
+The check reads syntax only. It cannot tell whether a re-exported module has side effects.
+
 `module-independence` is the counterpart to `dependency-boundary`, for the constraint layering cannot
 express. A layer order says a dependency is wrong in one direction; independence says it is wrong in
 *both*, which is what keeps two feature modules from quietly growing into one. Each member declares the
@@ -878,6 +935,12 @@ the two apart without guessing. A repository whose framework requires the check 
 and names that module in `allow-in`, such as `allow-in: ["**/config.ts"]`, or suppresses the line with
 a reason. `"production-ready"` and `"PRODUCTION_URL"` are reported for the same reason: they carry the
 name as a segment.
+
+`forbidden-filename` compares the whole source filename with each configured name, including
+extensions and case. For example, `shared.ts` leaves `Shared.ts`, `shared.test.ts` and
+`shared.ts/index.ts` alone. This check is independent of `filename-case`. Use `allow-in`
+for framework-required names. The `recommended@1` list starts empty, so repositories choose
+their own vocabulary.
 
 `filename-case` expects `PascalCase` for `.tsx` and `.jsx`, `kebab-case` for other JavaScript and
 TypeScript, and `snake_case` for Rust and Python. A framework route filename beginning with `[name]`,

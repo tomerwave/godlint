@@ -55,6 +55,7 @@ UNMUTATED = {
     "crates/godlint-core/src/config/mod.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/rules.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/adr.rs": "#245: configuration parsing",
+    "crates/godlint-core/src/config/entry_points.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/suppression_rules.rs": "#245: configuration parsing",
     "crates/godlint-core/src/config/validate.rs": "#245: configuration validation",
     "crates/godlint-core/src/config/severity_only.rs": "type aliases; no decision to mutate",

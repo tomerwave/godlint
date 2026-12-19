@@ -39,6 +39,7 @@ fn a_bare_configuration_enforces_nothing() {
 fn recommended_enables_every_rule_at_error() {
     let config = recommended();
     let opt_in = [
+        "reliability/silent-rejection",
         "repository/no-committed-secret-file",
         "style/no-commented-code",
         "maintainability/no-duplicate-string",
@@ -335,4 +336,9 @@ fn recommended_pins_which_paths_count_as_tests() {
         .as_ref()
         .unwrap_or_else(|| panic!("recommended configures direct-environment-read"));
     assert_eq!(environment.allow_in, ["**/config.*", "**/config/**"]);
+}
+
+#[test]
+fn silent_rejection_requires_an_explicit_policy() {
+    assert!(recommended().rules.silent_rejection.is_none());
 }

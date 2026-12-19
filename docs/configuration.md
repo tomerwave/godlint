@@ -146,8 +146,11 @@ suites:
   - recommended@1
 ```
 
-`recommended@1` enables every rule at `error`. Its thresholds are measured rather than borrowed — see
-[the rule roadmap](rule-roadmap.md) for each number and the reasoning behind it.
+`recommended@1` enables its member rules at `error`. Some checks need an explicit `rules:` entry.
+For example, [silent rejection callbacks](rules.md#silent-rejection-callbacks) can be intentional
+in a cache and risky in a data importer. Set `reliability/silent-rejection` to `warning` with
+`only-in` matching the relevant paths to review those callbacks. See
+[the rule roadmap](rule-roadmap.md) for each measured threshold and its rationale.
 
 Suites are opt-in: a configuration naming none enforces nothing. The name carries its version, so a
 suite's contents can change without changing what an existing repository is held to.
@@ -231,6 +234,10 @@ rules:
 That reports `src/server.js`, says nothing about `src/generated/client.js`, and says nothing about
 `scripts/build.js` — while every other rule still applies to all three.
 
+`architecture/reexports-only` also requires a match in its `entry-points` list. It defaults to
+an empty list so no project inherits a filename convention. Use `entry-points: ["src/**/index.ts"]`
+to select TypeScript entry points and `allow-in` to exempt a particular application bootstrap.
+
 **A pattern that matches nothing silences the rule.** `only-in` narrows, so an `only-in` naming a
 path that does not exist leaves the rule with nowhere to apply and it reports nothing, anywhere,
 without saying so. This is the opposite of `exclude` and `allow-in`, where a pattern matching nothing
@@ -283,6 +290,20 @@ a layer that cannot be named cannot be depended upon.
 before it — so with the layers above, `interface` may reach `domain` and `domain` reaching `interface`
 is the violation. The most specific matching path decides which layer a file belongs to, so a nested
 layer inside a broader one is read as the nested one.
+
+Use `architecture/forbidden-filename` to reserve names in a source tree. The rule reports
+one finding per matching file. Its `names` list defaults to empty. Each entry must be a
+nonblank filename without path separators. Write the complete filename, including its
+extension. Matching is literal and case-sensitive. Use globs only in the path filters.
+
+```yaml
+rules:
+  architecture/forbidden-filename:
+    severity: error
+    names: [shared.ts, shared.py]
+    only-in: ["src/**"]
+    allow-in: ["src/legacy/**"]
+```
 
 Rules that name callees or modules — `architecture/restricted-call`,
 `architecture/restricted-import`, `security/forbidden-dependency` — are off until configured, and
@@ -344,3 +365,20 @@ exemptions back out of those paths.
 that distinction is visible. It reports one commit labelled two ways across different workflow files,
 so a file outside its scope must not supply half of a contradiction — otherwise excluding a workflow
 would still produce a finding elsewhere, caused by the file you excluded.
+
+## Restrict binding names in selected modules
+
+Each repository chooses its vocabulary. Existing configurations report no names.
+List exact, nonempty spellings without whitespace. Only JavaScript and TypeScript
+simple variables and function parameters are checked. See [Style](rules.md#style)
+for syntax boundaries.
+
+```yaml
+version: 1
+rules:
+  style/restricted-binding-name:
+    severity: warning
+    names: [tmp, x]
+    only-in: ["src/**"]
+    allow-in: ["src/geometry/**"]
+```

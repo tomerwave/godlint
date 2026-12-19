@@ -5,6 +5,7 @@ use serde::{Deserialize, de::IgnoredAny};
 use crate::{glob, suites};
 
 mod adr;
+mod entry_points;
 mod error;
 mod rules;
 mod severity_only;
@@ -13,6 +14,7 @@ mod validate;
 mod vocabulary;
 
 pub use adr::*;
+pub use entry_points::ReexportsOnlyRule;
 pub use error::ConfigError;
 pub use rules::*;
 pub use severity_only::*;
@@ -56,6 +58,8 @@ pub struct Rules {
     pub function_nesting: Option<FunctionNestingRule>,
     #[serde(rename = "maintainability/file-size")]
     pub file_size: Option<LineLimitRule>,
+    #[serde(rename = "architecture/reexports-only")]
+    pub reexports_only: Option<ReexportsOnlyRule>,
     #[serde(rename = "testing/no-test-in-source")]
     pub no_test_in_source: Option<NoTestInSourceRule>,
     #[serde(rename = "maintainability/boolean-arguments")]
@@ -124,6 +128,8 @@ pub struct Rules {
     pub pulumi_unchecked_config: Option<NoProductionLogRule>,
     #[serde(rename = "reliability/no-control-flow-in-finally")]
     pub no_control_flow_in_finally: Option<NoProductionLogRule>,
+    #[serde(rename = "reliability/silent-rejection")]
+    pub silent_rejection: Option<NoProductionLogRule>,
     #[serde(rename = "reliability/redundant-catch-rethrow")]
     pub redundant_catch_rethrow: Option<NoProductionLogRule>,
     #[serde(rename = "repository/no-committed-secret-file")]
@@ -142,6 +148,8 @@ pub struct Rules {
     pub no_insecure_random: Option<NoInsecureRandomRule>,
     #[serde(rename = "logging/no-production-log")]
     pub no_production_log: Option<NoProductionLogRule>,
+    #[serde(rename = "style/restricted-binding-name")]
+    pub restricted_binding_name: Option<RestrictedBindingNameRule>,
     #[serde(rename = "architecture/no-environment-literal")]
     pub no_environment_literal: Option<NoEnvironmentLiteralRule>,
     #[serde(rename = "architecture/restricted-import")]
@@ -154,6 +162,8 @@ pub struct Rules {
     pub forbidden_dependency: Option<ForbiddenDependencyRule>,
     #[serde(rename = "architecture/filename-case")]
     pub filename_case: Option<FilenameCaseRule>,
+    #[serde(rename = "architecture/forbidden-filename")]
+    pub forbidden_filename: Option<ForbiddenFilenameRule>,
     #[serde(rename = "git/branch-naming")]
     pub branch_naming: Option<BranchNamingRule>,
     #[serde(rename = "git/accepted-adr-immutable")]
