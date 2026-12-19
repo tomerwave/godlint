@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 change the `godlint-core` API; the command line and the configuration schema are what the version
 speaks about.
 
+## [0.15.1] - 2026-12-19
+
+### Fixed
+
+- Resolve relative JavaScript and TypeScript imports against the importing file in
+  `architecture/module-independence` and `architecture/dependency-boundary`.
+  Equivalent paths now report the same violation, including type-only imports.
+- Stop repository checks for manifests, scripts and YAML at nested Git repositories
+  and worktrees, matching source file discovery.
+
 ## [0.15.0] - 2026-12-10
 
 ### Added
