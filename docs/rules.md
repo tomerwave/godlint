@@ -851,6 +851,13 @@ architecture/module-independence:
           modules: [crate::notifications]
 ```
 
+For JavaScript and TypeScript, both independence and layer checks first resolve relative imports
+against the importing file's directory. They collapse `.` and `..` and match the result against
+`paths`, including for type imports. For example, `../../src/billing/invoice` in
+`src/notifications/example.ts` reaches `src/billing/**`. This is a lexical check. It does not
+probe file extensions, follow symlinks or read a bundler configuration. If no path matches, the
+configured `modules` spellings still apply.
+
 Three things are deliberately not violations: a member importing its own internals, a file outside the
 set importing a member, and a member importing anything the set does not name. The set constrains its
 members' dependencies on each other, not everyone else's.

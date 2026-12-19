@@ -120,3 +120,25 @@ fn can_disable_the_rule() {
         .is_empty()
     );
 }
+
+#[test]
+fn checks_type_imports_from_nested_files_against_member_paths() {
+    assert_eq!(
+        violations(
+            "src/billing/forms/charge.ts",
+            r#"import type { Receipt } from ".././../notifications/receipt";"#,
+        ),
+        vec![broke("billing", "notifications")]
+    );
+}
+
+#[test]
+fn permits_normalized_imports_of_local_and_shared_files() {
+    assert!(
+        violations(
+            "src/notifications/send.js",
+            r#"import "../notifications/format"; import "../shared/money";"#,
+        )
+        .is_empty()
+    );
+}

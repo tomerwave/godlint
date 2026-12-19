@@ -303,10 +303,11 @@ fn collect_entry(root: &Path, path: &Path, facts: &mut Vec<VersionDriftFact>) {
 }
 
 fn ignored_directory(path: &Path) -> bool {
-    matches!(
-        path.file_name().and_then(|name| name.to_str()),
-        Some(".git" | "target" | "node_modules" | "dist" | ".venv")
-    )
+    paths::is_repository_root(path)
+        || matches!(
+            path.file_name().and_then(|name| name.to_str()),
+            Some(".git" | "target" | "node_modules" | "dist" | ".venv")
+        )
 }
 
 fn read_manifest(root: &Path, path: &Path) -> Option<Vec<VersionDriftFact>> {
